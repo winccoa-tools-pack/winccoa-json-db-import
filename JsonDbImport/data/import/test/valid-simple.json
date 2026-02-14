@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "description": "Valid simple test fixture - only _common config",
+  "metadata": {
+    "createMasterDp": false
+  },
+  "nodes": [
+    {
+      "name": "TestSystem",
+      "nodeType": "DPEL_STRUCT",
+      "configs": {
+        "_common": {}
+      },
+      "children": [
+        {
+          "name": "TestDP001",
+          "nodeType": "DPEL_STRUCT",
+          "configs": {
+            "_original": {}
+          },
+          "children": [
+            {
+              "name": "Value",
+              "nodeType": "DPEL_FLOAT",
+              "configs": {
+                "_original": {
+                  "_value": 123.45
+                }
+              }
+            },
+            {
+              "name": "Status",
+              "nodeType": "DPEL_INT",
+              "configs": {
+                "_original": {
+                  "_value": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

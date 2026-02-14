@@ -1,0 +1,109 @@
+{
+  "version": "1.0",
+  "description": "Test fixture with nested structure depth 3",
+  "metadata": {
+    "createMasterDp": false
+  },
+  "nodes": [
+    {
+      "name": "SensorData",
+      "nodeType": "DPEL_STRUCT",
+      "configs": {
+        "_common": {
+          "description": "Sensor measurement system"
+        }
+      },
+      "children": [
+        {
+          "name": "SensorMapping",
+          "nodeType": "DPEL_STRUCT",
+          "configs": {
+            "_common": {
+              "description": "Value mapping structure"
+            }
+          },
+          "children": [
+            {
+              "name": "Temperature",
+              "nodeType": "DPEL_STRUCT",
+              "configs": {
+                "_common": {
+                  "description": "Temperature measurements",
+                  "unit": "°C"
+                }
+              },
+              "children": [
+                {
+                  "name": "L1",
+                  "nodeType": "DPEL_FLOAT",
+                  "configs": {
+                    "_original": {
+                      "_value": 22.5
+                    }
+                  }
+                },
+                {
+                  "name": "L2",
+                  "nodeType": "DPEL_FLOAT",
+                  "configs": {
+                    "_original": {
+                      "_value": 23.1
+                    }
+                  }
+                },
+                {
+                  "name": "L3",
+                  "nodeType": "DPEL_FLOAT",
+                  "configs": {
+                    "_original": {
+                      "_value": 21.8
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Current",
+              "nodeType": "DPEL_STRUCT",
+              "configs": {
+                "_common": {
+                  "description": "Current measurements",
+                  "unit": "A"
+                }
+              },
+              "children": [
+                {
+                  "name": "L1",
+                  "nodeType": "DPEL_FLOAT",
+                  "configs": {
+                    "_original": {
+                      "_value": 15.2
+                    }
+                  }
+                },
+                {
+                  "name": "L2",
+                  "nodeType": "DPEL_FLOAT",
+                  "configs": {
+                    "_original": {
+                      "_value": 14.9
+                    }
+                  }
+                },
+                {
+                  "name": "L3",
+                  "nodeType": "DPEL_FLOAT",
+                  "configs": {
+                    "_original": {
+                      "_value": 15.5
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

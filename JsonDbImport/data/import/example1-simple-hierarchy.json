@@ -1,0 +1,194 @@
+{
+  "version": "1.0",
+  "description": "Simple hierarchy - Node structure depth 3, no PowerConfigs",
+  "metadata": {
+    "createMasterDp": false
+  },
+  "nodes": [
+    {
+      "name": "System1",
+      "nodeType": "DPEL_STRUCT",
+      "configs": {
+        "_common": {},
+        "_lock": {}
+      },
+      "children": [
+        {
+          "name": "Production",
+          "nodeType": "DPEL_STRUCT",
+          "configs": {
+            "_common": {},
+            "_lock": {}
+          },
+          "children": [
+            {
+              "name": "Motors",
+              "nodeType": "DPEL_STRUCT",
+              "configs": {
+                "_common": {},
+                "_lock": {}
+              },
+              "children": [
+                {
+                  "name": "Motor001",
+                  "nodeType": "DPEL_STRUCT",
+                  "configs": {
+                    "_original": {}
+                  },
+                  "children": [
+                    {
+                      "name": "Speed",
+                      "nodeType": "DPEL_FLOAT",
+                      "configs": {
+                        "_original": {
+                          "_value": 1500.0
+                        }
+                      }
+                    },
+                    {
+                      "name": "Status",
+                      "nodeType": "DPEL_INT",
+                      "configs": {
+                        "_original": {
+                          "_value": 1
+                        }
+                      }
+                    },
+                    {
+                      "name": "Running",
+                      "nodeType": "DPEL_BOOL",
+                      "configs": {
+                        "_original": {
+                          "_value": true
+                        }
+                      }
+                    },
+                    {
+                      "name": "Temperature",
+                      "nodeType": "DPEL_FLOAT",
+                      "configs": {
+                        "_original": {
+                          "_value": 45.2
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Motor002",
+                  "nodeType": "DPEL_STRUCT",
+                  "configs": {
+                    "_original": {}
+                  },
+                  "children": [
+                    {
+                      "name": "Speed",
+                      "nodeType": "DPEL_FLOAT",
+                      "configs": {
+                        "_original": {
+                          "_value": 1800.0
+                        }
+                      }
+                    },
+                    {
+                      "name": "Status",
+                      "nodeType": "DPEL_INT",
+                      "configs": {
+                        "_original": {
+                          "_value": 1
+                        }
+                      }
+                    },
+                    {
+                      "name": "Running",
+                      "nodeType": "DPEL_BOOL",
+                      "configs": {
+                        "_original": {
+                          "_value": true
+                        }
+                      }
+                    },
+                    {
+                      "name": "Temperature",
+                      "nodeType": "DPEL_FLOAT",
+                      "configs": {
+                        "_original": {
+                          "_value": 52.8
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Warehouse",
+          "nodeType": "DPEL_STRUCT",
+          "configs": {
+            "_common": {},
+            "_lock": {}
+          },
+          "children": [
+            {
+              "name": "Motors",
+              "nodeType": "DPEL_STRUCT",
+              "configs": {
+                "_common": {},
+                "_lock": {}
+              },
+              "children": [
+                {
+                  "name": "Motor003",
+                  "nodeType": "DPEL_STRUCT",
+                  "configs": {
+                    "_original": {}
+                  },
+                  "children": [
+                    {
+                      "name": "Speed",
+                      "nodeType": "DPEL_FLOAT",
+                      "configs": {
+                        "_original": {
+                          "_value": 1200.0
+                        }
+                      }
+                    },
+                    {
+                      "name": "Status",
+                      "nodeType": "DPEL_INT",
+                      "configs": {
+                        "_original": {
+                          "_value": 0
+                        }
+                      }
+                    },
+                    {
+                      "name": "Running",
+                      "nodeType": "DPEL_BOOL",
+                      "configs": {
+                        "_original": {
+                          "_value": false
+                        }
+                      }
+                    },
+                    {
+                      "name": "Temperature",
+                      "nodeType": "DPEL_FLOAT",
+                      "configs": {
+                        "_original": {
+                          "_value": 25.0
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

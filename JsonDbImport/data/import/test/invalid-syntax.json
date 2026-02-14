@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "description": "Invalid JSON - missing closing brace",
+  "metadata": {
+    "createMasterDp": false
+  },
+  "nodes": [
+    {
+      "name": "Test",
+      "nodeType": "DPEL_STRUCT"
+    }
+  

@@ -1,0 +1,219 @@
+{
+  "version": "1.0",
+  "description": "Advanced example - Node structure depth 2 with PowerConfigs",
+  "metadata": {
+    "createMasterDp": true
+  },
+  "nodes": [
+    {
+      "name": "System1",
+      "nodeType": "DPEL_STRUCT",
+      "configs": {
+        "_common": {},
+        "_lock": {}
+      },
+      "children": [
+        {
+          "name": "Hall1",
+          "nodeType": "DPEL_STRUCT",
+          "configs": {
+            "_common": {},
+            "_lock": {}
+          },
+          "children": [
+            {
+              "name": "TempSensor001",
+              "nodeType": "DPEL_STRUCT",
+              "configs": {
+                "_original": {}
+              },
+              "children": [
+                {
+                  "name": "Value",
+                  "nodeType": "DPEL_FLOAT",
+                  "configs": {
+                    "_original": {
+                      "_value": 22.5
+                    },
+                    "_archive": {
+                      "_type": 16,
+                      "_archive": 1,
+                      "_class": 1
+                    },
+                    "_pv_range": {
+                      "_type": 3,
+                      "_min": -40.0,
+                      "_max": 150.0,
+                      "_incl_min": true,
+                      "_incl_max": true
+                    }
+                  }
+                },
+                {
+                  "name": "Quality",
+                  "nodeType": "DPEL_INT",
+                  "configs": {
+                    "_original": {
+                      "_value": 100
+                    },
+                    "_pv_range": {
+                      "_type": 3,
+                      "_min": 0,
+                      "_max": 100,
+                      "_incl_min": true,
+                      "_incl_max": true
+                    }
+                  }
+                },
+                {
+                  "name": "Alarm",
+                  "nodeType": "DPEL_BOOL",
+                  "configs": {
+                    "_original": {
+                      "_value": false
+                    },
+                    "_alert_class": {
+                      "_type": 5,
+                      "_class": 1,
+                      "_prior": 80
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "name": "TempSensor002",
+              "nodeType": "DPEL_STRUCT",
+              "configs": {
+                "_original": {}
+              },
+              "children": [
+                {
+                  "name": "Value",
+                  "nodeType": "DPEL_FLOAT",
+                  "configs": {
+                    "_original": {
+                      "_value": 25.8
+                    },
+                    "_archive": {
+                      "_type": 16,
+                      "_archive": 1,
+                      "_class": 1
+                    },
+                    "_pv_range": {
+                      "_type": 3,
+                      "_min": -40.0,
+                      "_max": 150.0,
+                      "_incl_min": true,
+                      "_incl_max": true
+                    }
+                  }
+                },
+                {
+                  "name": "Quality",
+                  "nodeType": "DPEL_INT",
+                  "configs": {
+                    "_original": {
+                      "_value": 95
+                    },
+                    "_pv_range": {
+                      "_type": 3,
+                      "_min": 0,
+                      "_max": 100,
+                      "_incl_min": true,
+                      "_incl_max": true
+                    }
+                  }
+                },
+                {
+                  "name": "Alarm",
+                  "nodeType": "DPEL_BOOL",
+                  "configs": {
+                    "_original": {
+                      "_value": false
+                    },
+                    "_alert_class": {
+                      "_type": 5,
+                      "_class": 1,
+                      "_prior": 80
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Warehouse",
+          "nodeType": "DPEL_STRUCT",
+          "configs": {
+            "_common": {},
+            "_lock": {}
+          },
+          "children": [
+            {
+              "name": "TempSensor003",
+              "nodeType": "DPEL_STRUCT",
+              "configs": {
+                "_original": {}
+              },
+              "children": [
+                {
+                  "name": "Value",
+                  "nodeType": "DPEL_FLOAT",
+                  "configs": {
+                    "_original": {
+                      "_value": 18.2
+                    },
+                    "_archive": {
+                      "_type": 16,
+                      "_archive": 1,
+                      "_class": 1
+                    },
+                    "_pv_range": {
+                      "_type": 3,
+                      "_min": -20.0,
+                      "_max": 50.0,
+                      "_incl_min": true,
+                      "_incl_max": true
+                    }
+                  }
+                },
+                {
+                  "name": "Quality",
+                  "nodeType": "DPEL_INT",
+                  "configs": {
+                    "_original": {
+                      "_value": 100
+                    },
+                    "_pv_range": {
+                      "_type": 3,
+                      "_min": 0,
+                      "_max": 100,
+                      "_incl_min": true,
+                      "_incl_max": true
+                    }
+                  }
+                },
+                {
+                  "name": "Alarm",
+                  "nodeType": "DPEL_BOOL",
+                  "configs": {
+                    "_original": {
+                      "_value": false
+                    },
+                    "_alert_class": {
+                      "_type": 5,
+                      "_class": 1,
+                      "_prior": 80
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
