@@ -1,0 +1,120 @@
+# WinCC OA specific files
+# MCP Server
+JsonDbImport/javascript/mcpServer/
+
+# Database files
+**/db/wincc_oa/
+**/db/*.status
+**/db/*.touch
+**/db/backup/
+**/db/influx/
+**/db/localdb/
+**/db/nga/
+**/db/sqlite/
+
+# SQLite database files
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+
+# Log files
+**/log/
+*.log
+*.txt.old
+cmresult.txt
+pmon.*
+
+# Binary files
+**/bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# WinCC OA specific
+*.ple
+*.pnl.orig
+*.lst
+*.bad
+*.lck
+*.sav
+
+# Archive and backup files
+*.nga
+*.tar
+*.gz
+*.zip
+*.7z
+
+# Certificate and key files
+**/PKI/
+**/cert/
+**/certs/
+**/private/
+*.pem
+*.key
+*.crt
+*.pfx
+
+# Data directories
+**/data/iec104/
+**/data/IEC61850/
+**/data/opcua/
+**/data/rcp/
+**/data/rct/
+**/data/Reporting/
+**/data/TIA_Projects/
+
+# Color database
+**/colorDB/
+
+# Node.js (if any)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+.pnpm-debug.log*
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+
+# OS specific
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# InfluxDB
+**/influx/data/
+**/influx/meta/
+**/influx/wal/
+
+# Reporting
+*.mdb
+*.xltm
+*.wsdl
+
+# WebUI examples with dynamic content
+**/WebUI/examples/*.tmp
+
+# Build outputs
+build/
+dist/
+out/
