@@ -25,7 +25,7 @@ void main()
   string jsonFile;
   int result;
 
-  jsonFile = "data/import/example4-switchgear-complex.json";
+  jsonFile = "data/import/example4-complex-hierarchy.json";
 
   logInfo("Starting JSON import from: " + jsonFile, "JSONImporter");
 

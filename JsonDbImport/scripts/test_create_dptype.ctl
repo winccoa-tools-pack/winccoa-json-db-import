@@ -5,7 +5,7 @@
 
 main()
 {
-  string filePath = getPath(SCRIPTS_REL_PATH, "../data/import/example4-switchgear-complex.json");
+  string filePath = getPath(SCRIPTS_REL_PATH, "../data/import/example4-complex-hierarchy.json");
 
   DebugN("=== Testing dpType Creation from Hierarchical JSON ===");
   DebugN("File:", filePath);
@@ -16,34 +16,34 @@ main()
 
   if (rc == ERR_SUCCESS)
   {
-    DebugN("✓ SUCCESS: dpType 'Switchgear' created!");
+    DebugN("✓ SUCCESS: dpType 'ComplexDevice' created!");
     DebugN("");
 
     // Check if type exists
-    if (checkTypeExists("Switchgear"))
+    if (checkTypeExists("ComplexDevice"))
     {
-      DebugN("✓ Type 'Switchgear' exists in system");
+      DebugN("✓ Type 'ComplexDevice' exists in system");
 
       // Check master DP
-      if (dpExists("_mp_Switchgear"))
+      if (dpExists("_mp_ComplexDevice"))
       {
-        DebugN("✓ Master DP '_mp_Switchgear' created");
+        DebugN("✓ Master DP '_mp_ComplexDevice' created");
       }
 
       // Check instances
-      if (dpExists("SW_AIS_CC"))
+      if (dpExists("Device001"))
       {
-        DebugN("✓ Instance 'SW_AIS_CC' created");
+        DebugN("✓ Instance 'Device001' created");
       }
 
-      if (dpExists("SW_GIS_CB"))
+      if (dpExists("Device002"))
       {
-        DebugN("✓ Instance 'SW_GIS_CB' created");
+        DebugN("✓ Instance 'Device002' created");
       }
 
-      if (dpExists("SW_GIS_BC"))
+      if (dpExists("Device003"))
       {
-        DebugN("✓ Instance 'SW_GIS_BC' created");
+        DebugN("✓ Instance 'Device003' created");
       }
 
       DebugN("");

@@ -15,8 +15,8 @@ class TstIntegrationMasterDP : OaTest
    */
   public int beforeTc(const string &testCaseId)
   {
-    // Cleanup: Lösche ALLE DPs vom Type Switchgear VOR dem Type selbst
-    dyn_string dps = dpNames("*", "Switchgear");
+    // Cleanup: Lösche ALLE DPs vom Type ComplexDevice VOR dem Type selbst
+    dyn_string dps = dpNames("*", "ComplexDevice");
 
     for (int i = 1; i <= dynlen(dps); i++)
     {
@@ -27,10 +27,10 @@ class TstIntegrationMasterDP : OaTest
     delay(0, 300);
 
     // Jetzt Type löschen
-    if (dynlen(dpTypes("Switchgear")) > 0)
+    if (dynlen(dpTypes("ComplexDevice")) > 0)
     {
-      DebugN("Deleting dpType: Switchgear");
-      dpTypeDelete("Switchgear");
+      DebugN("Deleting dpType: ComplexDevice");
+      dpTypeDelete("ComplexDevice");
       delay(0, 200);
     }
 
@@ -54,7 +54,7 @@ class TstIntegrationMasterDP : OaTest
   public int testIntegration_Example4_CreatesTypeAndMasterDP()
   {
     // Arrange
-    string filePath = getPath(SCRIPTS_REL_PATH, "../data/import/example4-switchgear-complex.json");
+    string filePath = getPath(SCRIPTS_REL_PATH, "../data/import/example4-complex-hierarchy.json");
 
     // Act
     int rc = importJSON(filePath);
@@ -63,40 +63,40 @@ class TstIntegrationMasterDP : OaTest
     this.assertEqual(rc, ERR_SUCCESS, "importJSON should return ERR_SUCCESS");
 
     // Verify dpType exists
-    this.assertTrue(checkTypeExists("Switchgear"), "dpType 'Switchgear' should exist");
+    this.assertTrue(checkTypeExists("ComplexDevice"), "dpType 'ComplexDevice' should exist");
 
     // Verify Master DP exists
-    this.assertTrue(dpExists("_mp_Switchgear"), "Master DP '_mp_Switchgear' should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice"), "Master DP '_mp_ComplexDevice' should exist");
 
     // Verify hierarchical structure - Level 1
-    this.assertTrue(dpExists("_mp_Switchgear.General"), "General struct should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings"), "ValueMappings struct should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.Result"), "Result struct should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.General"), "General struct should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings"), "ValueMappings struct should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.Result"), "Result struct should exist");
 
     // Verify hierarchical structure - Level 2
-    this.assertTrue(dpExists("_mp_Switchgear.General.ProductFamily"), "General.ProductFamily should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.General.SwitchgearType"), "General.SwitchgearType should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.General.ProductFamily"), "General.ProductFamily should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.General.DeviceType"), "General.DeviceType should exist");
 
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Voltage"), "ValueMappings.Voltage should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Current"), "ValueMappings.Current should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Temperature"), "ValueMappings.Temperature should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Voltage"), "ValueMappings.Voltage should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Current"), "ValueMappings.Current should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Temperature"), "ValueMappings.Temperature should exist");
 
-    this.assertTrue(dpExists("_mp_Switchgear.Result.HealthValue"), "Result.HealthValue should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.Result.HealthMsg"), "Result.HealthMsg should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.Result.HealthState"), "Result.HealthState should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.Result.HealthValue"), "Result.HealthValue should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.Result.HealthMsg"), "Result.HealthMsg should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.Result.HealthState"), "Result.HealthState should exist");
 
     // Verify hierarchical structure - Level 3 (deepest)
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Voltage.L1"), "ValueMappings.Voltage.L1 should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Voltage.L2"), "ValueMappings.Voltage.L2 should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Voltage.L3"), "ValueMappings.Voltage.L3 should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Voltage.L1"), "ValueMappings.Voltage.L1 should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Voltage.L2"), "ValueMappings.Voltage.L2 should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Voltage.L3"), "ValueMappings.Voltage.L3 should exist");
 
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Current.L1"), "ValueMappings.Current.L1 should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Current.L2"), "ValueMappings.Current.L2 should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Current.L3"), "ValueMappings.Current.L3 should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Current.L1"), "ValueMappings.Current.L1 should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Current.L2"), "ValueMappings.Current.L2 should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Current.L3"), "ValueMappings.Current.L3 should exist");
 
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Temperature.L1"), "ValueMappings.Temperature.L1 should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Temperature.L2"), "ValueMappings.Temperature.L2 should exist");
-    this.assertTrue(dpExists("_mp_Switchgear.ValueMappings.Temperature.L3"), "ValueMappings.Temperature.L3 should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Temperature.L1"), "ValueMappings.Temperature.L1 should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Temperature.L2"), "ValueMappings.Temperature.L2 should exist");
+    this.assertTrue(dpExists("_mp_ComplexDevice.ValueMappings.Temperature.L3"), "ValueMappings.Temperature.L3 should exist");
 
     return 0;
   }

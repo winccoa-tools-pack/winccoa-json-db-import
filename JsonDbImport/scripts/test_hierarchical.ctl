@@ -5,7 +5,7 @@
 
 main()
 {
-  string filePath = getPath(SCRIPTS_REL_PATH, "../data/import/example4-switchgear-complex.json");
+  string filePath = getPath(SCRIPTS_REL_PATH, "../data/import/example4-complex-hierarchy.json");
 
   DebugN("Testing hierarchical structure with:", filePath);
 

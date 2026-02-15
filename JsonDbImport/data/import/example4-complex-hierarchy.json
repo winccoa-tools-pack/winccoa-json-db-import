@@ -1,9 +1,8 @@
 {
   "version": "1.0",
-  "description": "Complex Switchgear example - hierarchical structure with General, ValueMappings, Result sections",
   
   "dpType": {
-    "name": "Switchgear",
+    "name": "ComplexDevice",
     "createMasterDp": true,
     
     "elements": [
@@ -16,7 +15,7 @@
             "type": "DPEL_STRING"
           },
           {
-            "name": "SwitchgearType",
+            "name": "DeviceType",
             "type": "DPEL_STRING"
           }
         ]
@@ -53,11 +52,6 @@
                     "_type": 1,
                     "_class": 1,
                     "_smoothing": 1
-                  },
-                  "_alert_hdl": {
-                    "_type": 0,
-                    "_min_value": 0.0,
-                    "_max_value": 500.0
                   }
                 }
               },
@@ -69,11 +63,6 @@
                     "_type": 1,
                     "_class": 1,
                     "_smoothing": 1
-                  },
-                  "_alert_hdl": {
-                    "_type": 0,
-                    "_min_value": 0.0,
-                    "_max_value": 500.0
                   }
                 }
               }
@@ -89,13 +78,7 @@
                 "defaultConfigs": {
                   "_archive": {
                     "_type": 1,
-                    "_class": 1,
-                    "_smoothing": 1
-                  },
-                  "_alert_hdl": {
-                    "_type": 0,
-                    "_min_value": 0.0,
-                    "_max_value": 1000.0
+                    "_class": 1
                   }
                 }
               },
@@ -105,13 +88,7 @@
                 "defaultConfigs": {
                   "_archive": {
                     "_type": 1,
-                    "_class": 1,
-                    "_smoothing": 1
-                  },
-                  "_alert_hdl": {
-                    "_type": 0,
-                    "_min_value": 0.0,
-                    "_max_value": 1000.0
+                    "_class": 1
                   }
                 }
               },
@@ -121,13 +98,7 @@
                 "defaultConfigs": {
                   "_archive": {
                     "_type": 1,
-                    "_class": 1,
-                    "_smoothing": 1
-                  },
-                  "_alert_hdl": {
-                    "_type": 0,
-                    "_min_value": 0.0,
-                    "_max_value": 1000.0
+                    "_class": 1
                   }
                 }
               }
@@ -143,8 +114,7 @@
                 "defaultConfigs": {
                   "_archive": {
                     "_type": 1,
-                    "_class": 1,
-                    "_smoothing": 1
+                    "_class": 2
                   },
                   "_alert_hdl": {
                     "_type": 0,
@@ -159,13 +129,7 @@
                 "defaultConfigs": {
                   "_archive": {
                     "_type": 1,
-                    "_class": 1,
-                    "_smoothing": 1
-                  },
-                  "_alert_hdl": {
-                    "_type": 0,
-                    "_min_value": -50.0,
-                    "_max_value": 150.0
+                    "_class": 2
                   }
                 }
               },
@@ -175,13 +139,7 @@
                 "defaultConfigs": {
                   "_archive": {
                     "_type": 1,
-                    "_class": 1,
-                    "_smoothing": 1
-                  },
-                  "_alert_hdl": {
-                    "_type": 0,
-                    "_min_value": -50.0,
-                    "_max_value": 150.0
+                    "_class": 2
                   }
                 }
               }
@@ -195,15 +153,38 @@
         "children": [
           {
             "name": "HealthValue",
-            "type": "DPEL_INT"
+            "type": "DPEL_INT",
+            "defaultConfigs": {
+              "_original": {
+                "_value": 0
+              },
+              "_archive": {
+                "_type": 1,
+                "_class": 1
+              }
+            }
           },
           {
             "name": "HealthMsg",
-            "type": "DPEL_STRING"
+            "type": "DPEL_STRING",
+            "defaultConfigs": {
+              "_original": {
+                "_value": ""
+              }
+            }
           },
           {
             "name": "HealthState",
-            "type": "DPEL_INT"
+            "type": "DPEL_INT",
+            "defaultConfigs": {
+              "_original": {
+                "_value": 0
+              },
+              "_archive": {
+                "_type": 1,
+                "_class": 1
+              }
+            }
           }
         ]
       }
@@ -212,19 +193,18 @@
   
   "instances": [
     {
-      "name": "SW_AIS_CC"
+      "name": "Device001"
     },
     {
-      "name": "SW_GIS_CB"
+      "name": "Device002"
     },
     {
-      "name": "SW_GIS_BC",
+      "name": "Device003",
       "configs": {
-        "Result.HealthValue": {
+        "Result.HealthValue._archive": {
           "_archive": {
-            "_type": 1,
-            "_class": 1,
-            "_smoothing": 1
+            "_type": 2,
+            "_class": 3
           }
         }
       }
