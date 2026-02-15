@@ -149,7 +149,7 @@ class TstComponentParser : OaTest
     this.assertEqual(dynlen(importData.dpType.elements), 4, "Sollte 4 Elemente haben");
     this.assertEqual(importData.instanceCount, 3, "Sollte 3 Instances haben");
     this.assertEqual(importData.dpType.createMasterDp, true, "createMasterDp sollte true sein");
-    this.assertEqual(importData.dpType.masterDpName, "_Motor", "masterDpName sollte _Motor sein");
+    this.assertEqual(importData.dpType.masterDpName, "_mp_Motor", "masterDpName sollte auto-generated sein (_mp_Motor)");
 
     // Prüfe Element-Namen
     this.assertEqual(importData.dpType.elements[1], "Speed", "Erstes Element sollte Speed sein");

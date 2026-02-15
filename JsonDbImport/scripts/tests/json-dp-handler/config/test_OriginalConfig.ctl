@@ -414,13 +414,21 @@ class TstOriginalConfig : OaTest
   // --------------------------------------------------------------------------
   public int testSetActiveDeactivate()
   {
-    // Arrange
+    // Arrange - First activate the config
+    mapping configDataActivate;
+    configDataActivate["value"] = 99.0;
+    configDataActivate["active"] = true;
+
+    int rc = setOriginalConfig("_mp_TestOriginalType.Value", configDataActivate);
+    this.assertEqual(rc, ERR_SUCCESS, "Initial activation should succeed");
+
+    // Now deactivate
     mapping configData;
     configData["value"] = 99.0;
     configData["active"] = false;
 
     // Act
-    int rc = setOriginalConfig("_mp_TestOriginalType.Value", configData);
+    rc = setOriginalConfig("_mp_TestOriginalType.Value", configData);
 
     // Assert
     this.assertEqual(rc, ERR_SUCCESS, "setOriginalConfig should return ERR_SUCCESS");
