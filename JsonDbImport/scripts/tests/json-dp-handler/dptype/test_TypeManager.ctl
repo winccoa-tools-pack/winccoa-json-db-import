@@ -9,7 +9,7 @@
 
 //-----------------------------------------------------------------------------
 // Libraries used (#uses)
-#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/dptype/TypeCreator"
 #uses "json-dp-handler/utils/Constants"
 #uses "classes/oaTest/OaTest"
 

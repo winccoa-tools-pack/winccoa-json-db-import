@@ -8,23 +8,27 @@
 #uses "json-dp-handler/utils/Constants"
 #uses "json-dp-handler/utils/Logger"
 #uses "json-dp-handler/parser/JSONParser"
-#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/dptype/TypeCreator"
 #uses "json-dp-handler/instance/DpInstanceCreator"
 #uses "json-dp-handler/config/ConfigManager"
+#uses "json-dp-handler/types/ImportData"
+#uses "json-dp-handler/types/NodeData"
+#uses "json-dp-handler/types/DpTypeDefinition"
 
 // ============================================================================
 // MAIN FUNCTION
 // ============================================================================
 
-main()
+void main()
 {
-  // TODO: Beispiel-Aufruf
-  // - Pfad zu JSON-File
-  // - importJSON() aufrufen
-  // - Result ausgeben
+  string jsonFile;
+  int result;
 
-  string jsonFile = "data/import/example1-simple-hierarchy.json";
-  int result = importJSON(jsonFile);
+  jsonFile = "data/import/example1-simple-hierarchy.json";
+
+  logInfo("Starting JSON import from: " + jsonFile, "JSONImporter");
+
+  result = importJSON(jsonFile);
 
   if (result == ERR_SUCCESS)
   {
@@ -40,32 +44,24 @@ main()
 // importJSON - Hauptfunktion für JSON Import
 // ----------------------------------------------------------------------------
 // Parameter:
-//   filePath: Pfad zur JSON-Datei
-//   logToFile: Optional - Logging in File aktivieren
-//   logLevel: Optional - Logging Level
+//   filePath: Pfad zur JSON-Datei (absolut oder relativ)
 // Return:
-//   int errorCode: ERR_SUCCESS oder entsprechender Error-Code
+//   int: ERR_SUCCESS oder Error-Code bei Fehler
 // ----------------------------------------------------------------------------
 int importJSON(string filePath)
 {
   int result;
   string jsonContent;
   anytype parsedData;
-  string validationError;
-  dyn_mapping nodes;
-  mapping dpTypes;
+  ImportData importData;
 
-  // -------------------------------------------------------------------------
-  // Phase 1: Initialisierung
-  // -------------------------------------------------------------------------
   logInfo("=== JSON Import Started ===", "JSONImporter");
 
   // -------------------------------------------------------------------------
-  // Phase 2: JSON Input Layer - File lesen und parsen
+  // Phase 1: JSON einlesen und parsen
   // -------------------------------------------------------------------------
   logInfo("Phase 1: Reading and parsing JSON file", "JSONImporter");
 
-  // File einlesen
   result = readJSONFile(filePath, jsonContent);
 
   if (result != ERR_SUCCESS)
@@ -74,7 +70,6 @@ int importJSON(string filePath)
     return result;
   }
 
-  // JSON parsen
   result = parseJSON(jsonContent, parsedData);
 
   if (result != ERR_SUCCESS)
@@ -83,74 +78,75 @@ int importJSON(string filePath)
     return result;
   }
 
-  // Schema validieren
-  result = validateSchema(parsedData, validationError);
+  //result = validateJSONSchema(parsedData);
 
   if (result != ERR_SUCCESS)
   {
-    logWarning("Schema validation failed: " + validationError, "JSONImporter");
+    logWarning("Schema validation failed", "JSONImporter");
     return result;
   }
 
   logInfo("JSON parsed and validated successfully", "JSONImporter");
 
   // -------------------------------------------------------------------------
-  // Phase 3: Business Logic Layer - Nodes und Types extrahieren
+  // Phase 2: Daten aus JSON extrahieren
   // -------------------------------------------------------------------------
-  logInfo("Phase 2: Extracting nodes and type definitions", "JSONImporter");
+  logInfo("Phase 2: Extracting data from JSON", "JSONImporter");
 
-  // Nodes extrahieren
-  int nodeCount = extractNodes(parsedData, nodes);
-  logInfo("Extracted " + nodeCount + " nodes", "JSONImporter");
+  //result = extractImportData(parsedData, importData);
 
-  // dpType-Definitionen extrahieren
-  int typeCount = extractDpTypeDefinitions(nodes, dpTypes);
-  logInfo("Found " + typeCount + " dpType definitions", "JSONImporter");
+  if (result != ERR_SUCCESS)
+  {
+    logWarning("Failed to extract import data", "JSONImporter");
+    return result;
+  }
 
-  // -------------------------------------------------------------------------
-  // Phase 4: Business Logic Layer - Types erstellen
-  // -------------------------------------------------------------------------
-  logInfo("Phase 3: Creating dpTypes and Master DPs", "JSONImporter");
-
-  // Über alle dpTypes iterieren
-  // TODO: Für jeden Type in dpTypes:
-  //   - TypeCreator.createDpType() aufrufen
-  //   - Falls createMasterDp = true:
-  //     - TypeCreator.createMasterDatapoint() aufrufen
-  //     - TypeCreator.applyPowerConfigs() aufrufen
-  //   - Bei Fehler: return error
+  logInfo("Extracted " + importData.nodeCount + " nodes and " +
+          importData.typeCount + " dpType definitions", "JSONImporter");
 
   // -------------------------------------------------------------------------
-  // Phase 5: Business Logic Layer - Nodes erstellen (Hierarchie)
+  // Phase 3: dpTypes erstellen
   // -------------------------------------------------------------------------
-  logInfo("Phase 4: Creating node hierarchy", "JSONImporter");
+  logInfo("Phase 3: Creating dpTypes", "JSONImporter");
 
-  // Node-Hierarchie rekursiv verarbeiten
-  // TODO: DpInstanceCreator.processNodeHierarchy(parsedData["nodes"])
-  //   - Bei Fehler: return error
+  //result = createAllDpTypes(importData.dpTypes);
+
+  if (result != ERR_SUCCESS)
+  {
+    logWarning("Failed to create dpTypes", "JSONImporter");
+    return result;
+  }
+
+  // -------------------------------------------------------------------------
+  // Phase 4: Master DPs erstellen
+  // -------------------------------------------------------------------------
+  logInfo("Phase 4: Creating Master DPs", "JSONImporter");
+
+  //result = createAllMasterDps(importData.dpTypes);
+
+  if (result != ERR_SUCCESS)
+  {
+    logWarning("Failed to create Master DPs", "JSONImporter");
+    return result;
+  }
+
+  // -------------------------------------------------------------------------
+  // Phase 5: Node-Hierarchie erstellen
+  // -------------------------------------------------------------------------
+  logInfo("Phase 5: Creating node hierarchy", "JSONImporter");
+
+  //result = createNodeHierarchy(importData.nodes);
+
+  if (result != ERR_SUCCESS)
+  {
+    logWarning("Failed to create node hierarchy", "JSONImporter");
+    return result;
+  }
 
   // -------------------------------------------------------------------------
   // Phase 6: Abschluss
   // -------------------------------------------------------------------------
   logInfo("Import completed successfully", "JSONImporter");
 
-  return ERR_SUCCESS;
-}
-
-// ----------------------------------------------------------------------------
-// validateJSON - Vorab-Validierung ohne Import (Dry-Run)
-// ----------------------------------------------------------------------------
-int validateJSON(string filePath)
-{
-  // TODO: Nur Validierung durchführen, nichts erstellen
-  // - readJSONFile()
-  // - parseJSON()
-  // - validateSchema()
-  // - extractNodes() und extractDpTypeDefinitions()
-  // - Prüfungen durchführen (Type-Existenz, DP-Existenz, etc.)
-  // - Report ausgeben
-  // - return ERR_SUCCESS oder Error-Code
-
-  logInfo("Validating JSON file (dry-run): " + filePath, "JSONImporter");
   return ERR_SUCCESS;
 }

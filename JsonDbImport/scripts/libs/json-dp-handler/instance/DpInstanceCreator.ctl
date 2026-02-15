@@ -9,7 +9,7 @@
 #uses "CtrlPv2Admin"
 #uses "json-dp-handler/utils/Constants"
 #uses "json-dp-handler/utils/Logger"
-#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/dptype/TypeCreator"
 
 // ----------------------------------------------------------------------------
 // createNode - Node erstellen (Folder oder Datapoint)

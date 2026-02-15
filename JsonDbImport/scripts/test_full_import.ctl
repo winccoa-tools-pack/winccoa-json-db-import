@@ -10,7 +10,7 @@
 // ============================================================================
 
 #uses "json-dp-handler/parser/JSONParser"
-#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/dptype/TypeCreator"
 #uses "json-dp-handler/instance/DpInstanceCreator"
 #uses "json-dp-handler/config/ConfigManager"
 #uses "json-dp-handler/utils/Constants"
