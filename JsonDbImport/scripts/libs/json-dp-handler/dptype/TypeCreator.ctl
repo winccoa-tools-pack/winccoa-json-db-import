@@ -44,11 +44,40 @@ int createDpTypeFromDefinition(DpTypeDefinition typeDef)
   dynAppend(elementNames, makeDynString(typeName));
   dynAppend(elementTypes, makeDynInt(DPEL_STRUCT));
 
-  // Zeilen 2-N: Elements (jeweils mit einem leeren String als Prefix für Tiefe 1)
+  // Zeilen 2-N: Elements mit korrekter Tiefe aus hierarchischen Pfaden
+  // Element path "General.ProductFamily" -> Tiefe 2, also ["", "", "ProductFamily"]
   for (int i = 1; i <= dynlen(typeDef.elements); i++)
   {
-    dynAppend(elementNames, makeDynString("", typeDef.elements[i]));
-    dynAppend(elementTypes, makeDynInt(0, typeDef.elementTypes[i]));
+    string fullPath = typeDef.elements[i];
+    int elementType = typeDef.elementTypes[i];
+
+    // Split path by '.' to get depth and element name
+    dyn_string pathParts = strsplit(fullPath, ".");
+    int depth = dynlen(pathParts);
+    string elementName = pathParts[depth]; // Last part is the element name
+
+    // Build elementNames array: depth empty strings + element name
+    dyn_string nameArray;
+
+    for (int d = 0; d < depth; d++)
+    {
+      dynAppend(nameArray, "");
+    }
+
+    dynAppend(nameArray, elementName);
+
+    // Build elementTypes array: depth zeros + element type
+    dyn_int typeArray;
+
+    for (int d = 0; d < depth; d++)
+    {
+      dynAppend(typeArray, 0);
+    }
+
+    dynAppend(typeArray, elementType);
+
+    dynAppend(elementNames, nameArray);
+    dynAppend(elementTypes, typeArray);
   }
 
   // dpType erstellen
