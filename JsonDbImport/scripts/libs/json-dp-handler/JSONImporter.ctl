@@ -110,7 +110,7 @@ int importJSON(string filePath)
   // -------------------------------------------------------------------------
   logInfo("Phase 3: Creating dpTypes", "JSONImporter");
 
-  //result = createAllDpTypes(importData.dpTypes);
+  result = createAllDpTypes(importData.dpTypes);
 
   if (result != ERR_SUCCESS)
   {
@@ -148,6 +148,58 @@ int importJSON(string filePath)
   // Phase 6: Abschluss
   // -------------------------------------------------------------------------
   logInfo("Import completed successfully", "JSONImporter");
+
+  return ERR_SUCCESS;
+}
+
+// ============================================================================
+// HELPER FUNCTIONS - dpType Management
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// createAllDpTypes - Erstelle alle dpTypes aus ImportData
+// ----------------------------------------------------------------------------
+// Parameter:
+//   dpTypes: dyn_anytype mit DpTypeDefinition Objekten
+// Return:
+//   int: ERR_SUCCESS oder Error-Code
+// ----------------------------------------------------------------------------
+int createAllDpTypes(dyn_anytype dpTypes)
+{
+  int totalCount = dynlen(dpTypes);
+  int createdCount = 0;
+  int existsCount = 0;
+  int failedCount = 0;
+
+  logInfo("Creating " + totalCount + " dpTypes...", "JSONImporter");
+
+  for (int i = 1; i <= totalCount; i++)
+  {
+    DpTypeDefinition typeDef = dpTypes[i];
+    int result = createDpTypeFromDefinition(typeDef);
+
+    if (result == ERR_SUCCESS)
+    {
+      createdCount++;
+      logInfo("Created dpType: " + typeDef.typeName, "JSONImporter");
+    }
+    else if (result == ERR_TYPE_EXISTS)
+    {
+      existsCount++;
+      logWarning("dpType already exists: " + typeDef.typeName, "JSONImporter");
+    }
+    else
+    {
+      failedCount++;
+      logWarning("Failed to create dpType: " + typeDef.typeName +
+                 " - Error: " + result, "JSONImporter");
+      return result; // Critical error - abort
+    }
+  }
+
+  logInfo("dpType creation complete: " + createdCount + " created, " +
+          existsCount + " already existed, " +
+          failedCount + " failed", "JSONImporter");
 
   return ERR_SUCCESS;
 }

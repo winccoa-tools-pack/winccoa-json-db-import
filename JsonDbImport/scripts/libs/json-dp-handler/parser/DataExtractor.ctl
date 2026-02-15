@@ -28,7 +28,7 @@ int extractImportData(mapping parsedData, ImportData &importData)
 {
   dyn_anytype nodesArray;
   dyn_anytype typesArray;
-  mapping uniqueTypes;
+  mapping uniqueTypes; // typeName → jsonNode mapping
 
   logInfo("Extracting import data from parsed JSON", "DataExtractor");
 
@@ -52,12 +52,20 @@ int extractImportData(mapping parsedData, ImportData &importData)
 
   for (int i = 1; i <= dynlen(typeNames); i++)
   {
-    DpTypeDefinition typeDef;
-    typeDef.typeName = typeNames[i];
-    typeDef.createMasterDp = false; // TODO: Aus metadata lesen
-    typeDef.masterDpName = "";
+    string typeName = typeNames[i];
+    mapping jsonNode = uniqueTypes[typeName]; // JSON node für diesen Type
 
-    dynAppend(typesArray, typeDef);
+    DpTypeDefinition typeDef;
+    int rc = _buildTypeDefinition(jsonNode, typeName, typeDef);
+
+    if (rc == ERR_SUCCESS)
+    {
+      dynAppend(typesArray, typeDef);
+    }
+    else
+    {
+      logWarning("Failed to build type definition for: " + typeName, "DataExtractor");
+    }
   }
 
   // ImportData struct füllen
@@ -118,10 +126,10 @@ void _extractNodeRecursive(mapping jsonNode, string parentPath, dyn_anytype &nod
   node.parentDp = parentPath;
   node.isMaster = false; // TODO: Aus metadata lesen
 
-  // Unique Types sammeln
+  // Unique Types sammeln (speichere jsonNode für Type-Struktur-Extraktion)
   if (nodeType == "DPEL_STRUCT")
   {
-    uniqueTypes[fullPath] = true; // Als dpType registrieren
+    uniqueTypes[fullPath] = jsonNode; // Speichere komplettes JSON node
   }
 
   // Children verarbeiten
@@ -144,4 +152,106 @@ void _extractNodeRecursive(mapping jsonNode, string parentPath, dyn_anytype &nod
 
   // Node zu Array hinzufügen
   dynAppend(nodesArray, node);
+}
+
+// ----------------------------------------------------------------------------
+// _buildTypeDefinition - Baut DpTypeDefinition aus JSON node
+// ----------------------------------------------------------------------------
+// Parameter:
+//   jsonNode: JSON node mapping (DPEL_STRUCT mit children)
+//   typeName: Name des dpTypes (fullPath)
+//   &typeDef: Output - DpTypeDefinition struct
+// Return:
+//   int: ERR_SUCCESS oder Error-Code
+// ----------------------------------------------------------------------------
+int _buildTypeDefinition(mapping jsonNode, string typeName, DpTypeDefinition &typeDef)
+{
+  logDebug("Building type definition for: " + typeName, "DataExtractor");
+
+  typeDef.typeName = typeName;
+  typeDef.createMasterDp = false; // TODO: Aus metadata lesen
+  typeDef.masterDpName = "";
+  typeDef.elements = makeDynString();
+  typeDef.elementTypes = makeDynInt();
+
+  // Wenn keine children, ist es ein leerer Type
+  if (!mappingHasKey(jsonNode, "children"))
+  {
+    logDebug("Type has no children: " + typeName, "DataExtractor");
+    return ERR_SUCCESS;
+  }
+
+  dyn_mapping children = jsonNode["children"];
+
+  // Elements und Types aus children extrahieren
+  for (int i = 1; i <= dynlen(children); i++)
+  {
+    mapping child = children[i];
+
+    if (!mappingHasKey(child, "name") || !mappingHasKey(child, "nodeType"))
+    {
+      logWarning("Child missing 'name' or 'nodeType' in type: " + typeName, "DataExtractor");
+      continue;
+    }
+
+    string childName = child["name"];
+    string childNodeType = child["nodeType"];
+
+    // Element zur Definition hinzufügen
+    dynAppend(typeDef.elements, childName);
+
+    // NodeType String → dpElementType int konvertieren
+    int elementType = _mapNodeTypeToElementType(childNodeType);
+    dynAppend(typeDef.elementTypes, elementType);
+  }
+
+  logDebug("Built type '" + typeName + "' with " + dynlen(typeDef.elements) + " elements", "DataExtractor");
+  return ERR_SUCCESS;
+}
+
+// ----------------------------------------------------------------------------
+// _mapNodeTypeToElementType - Konvertiert nodeType String zu dpElementType int
+// ----------------------------------------------------------------------------
+// Parameter:
+//   nodeType: nodeType String (z.B. "DPEL_INT", "DPEL_FLOAT")
+// Return:
+//   int: dpElementType constant oder DPEL_STRUCT als Default
+// ----------------------------------------------------------------------------
+int _mapNodeTypeToElementType(string nodeType)
+{
+  // Mapping von String zu WinCC OA dpElementType Constants
+  if (nodeType == "DPEL_INT")         return DPEL_INT;
+
+  if (nodeType == "DPEL_FLOAT")       return DPEL_FLOAT;
+
+  if (nodeType == "DPEL_BOOL")        return DPEL_BOOL;
+
+  if (nodeType == "DPEL_STRING")      return DPEL_STRING;
+
+  if (nodeType == "DPEL_STRUCT")      return DPEL_STRUCT;
+
+  if (nodeType == "DPEL_UINT")        return DPEL_UINT;
+
+  if (nodeType == "DPEL_CHAR")        return DPEL_CHAR;
+
+  if (nodeType == "DPEL_LONG")        return DPEL_LONG;
+
+  if (nodeType == "DPEL_ULONG")       return DPEL_ULONG;
+
+  if (nodeType == "DPEL_BIT32")       return DPEL_BIT32;
+
+  if (nodeType == "DPEL_BIT64")       return DPEL_BIT64;
+
+  if (nodeType == "DPEL_BLOB")        return DPEL_BLOB;
+
+  if (nodeType == "DPEL_DYN_INT")     return DPEL_DYN_INT;
+
+  if (nodeType == "DPEL_DYN_FLOAT")   return DPEL_DYN_FLOAT;
+
+  if (nodeType == "DPEL_DYN_BOOL")    return DPEL_DYN_BOOL;
+
+  if (nodeType == "DPEL_DYN_STRING")  return DPEL_DYN_STRING;
+
+  logWarning("Unknown nodeType: " + nodeType + ", using DPEL_STRUCT", "DataExtractor");
+  return DPEL_STRUCT;
 }

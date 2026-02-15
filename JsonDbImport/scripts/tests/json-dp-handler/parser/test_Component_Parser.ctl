@@ -181,6 +181,108 @@ class TstComponentParser : OaTest
 
   //---------------------------------------------------------------------------
   /**
+    @test Component - validSimpleJson: Type extraction mit elements/types
+   */
+  public int testComponent_ValidSimpleJson_ExtractTypes_FillsElementsAndTypes()
+  {
+    string filePath = PROJ_PATH + TEST_DATA_PATH + "valid-simple.json";
+    string jsonContent;
+    mapping parsedData;
+    ImportData importData;
+
+    // Read + Parse + Extract
+    int rc = readJSONFile(filePath, jsonContent);
+    this.assertEqual(rc, ERR_SUCCESS, "readJSONFile sollte erfolgreich sein");
+
+    rc = parseJSON(jsonContent, parsedData);
+    this.assertEqual(rc, ERR_SUCCESS, "parseJSON sollte erfolgreich sein");
+
+    rc = extractImportData(parsedData, importData);
+    this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte erfolgreich sein");
+
+    // Prüfe dass Types extrahiert wurden
+    this.assertTrue(importData.typeCount > 0, "Sollte mindestens 1 Type haben");
+
+    // Suche TestSystem Type
+    bool foundTestSystemType = false;
+    DpTypeDefinition testSystemType;
+
+    for (int i = 1; i <= dynlen(importData.dpTypes); i++)
+    {
+      DpTypeDefinition typeDef = importData.dpTypes[i];
+
+      if (typeDef.typeName == "TestSystem")
+      {
+        foundTestSystemType = true;
+        testSystemType = typeDef;
+        break;
+      }
+    }
+
+    this.assertTrue(foundTestSystemType, "Sollte 'TestSystem' Type finden");
+    this.assertTrue(dynlen(testSystemType.elements) > 0, "TestSystem sollte Elements haben");
+    this.assertTrue(dynlen(testSystemType.elementTypes) > 0, "TestSystem sollte ElementTypes haben");
+
+    return 0;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
+    @test Component - example1: Type extraction von Motor001
+   */
+  public int testComponent_Example1_ExtractMotor001Type_HasSpeedStatusRunningTemp()
+  {
+    string filePath = PROJ_PATH + "data/import/example1-simple-hierarchy.json";
+    string jsonContent;
+    mapping parsedData;
+    ImportData importData;
+
+    // Read + Parse + Extract
+    int rc = readJSONFile(filePath, jsonContent);
+    this.assertEqual(rc, ERR_SUCCESS, "readJSONFile sollte erfolgreich sein");
+
+    rc = parseJSON(jsonContent, parsedData);
+    this.assertEqual(rc, ERR_SUCCESS, "parseJSON sollte erfolgreich sein");
+
+    rc = extractImportData(parsedData, importData);
+    this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte erfolgreich sein");
+
+    // Suche System1.Production.Motors.Motor001 Type
+    bool foundMotorType = false;
+    DpTypeDefinition motorType;
+
+    for (int i = 1; i <= dynlen(importData.dpTypes); i++)
+    {
+      DpTypeDefinition typeDef = importData.dpTypes[i];
+
+      if (strpos(typeDef.typeName, "Motor001") > 0)
+      {
+        foundMotorType = true;
+        motorType = typeDef;
+        break;
+      }
+    }
+
+    this.assertTrue(foundMotorType, "Sollte 'Motor001' Type finden");
+    this.assertEqual(dynlen(motorType.elements), 4, "Motor001 sollte 4 Elements haben");
+
+    // Prüfe Elements: Speed, Status, Running, Temperature
+    this.assertEqual(motorType.elements[1], "Speed", "Erstes Element sollte 'Speed' sein");
+    this.assertEqual(motorType.elements[2], "Status", "Zweites Element sollte 'Status' sein");
+    this.assertEqual(motorType.elements[3], "Running", "Drittes Element sollte 'Running' sein");
+    this.assertEqual(motorType.elements[4], "Temperature", "Viertes Element sollte 'Temperature' sein");
+
+    // Prüfe ElementTypes
+    this.assertEqual(motorType.elementTypes[1], DPEL_FLOAT, "Speed sollte DPEL_FLOAT sein");
+    this.assertEqual(motorType.elementTypes[2], DPEL_INT, "Status sollte DPEL_INT sein");
+    this.assertEqual(motorType.elementTypes[3], DPEL_BOOL, "Running sollte DPEL_BOOL sein");
+    this.assertEqual(motorType.elementTypes[4], DPEL_FLOAT, "Temperature sollte DPEL_FLOAT sein");
+
+    return 0;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
     @brief Setup vor JEDEM Testfall
    */
   public int beforeTc(const string &testCaseId)

@@ -10,6 +10,65 @@
 #uses "json-dp-handler/utils/Constants"
 #uses "json-dp-handler/utils/Logger"
 #uses "json-dp-handler/config/ConfigManager"
+#uses "json-dp-handler/types/DpTypeDefinition"
+
+// ============================================================================
+// PUBLIC FUNCTIONS
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// createDpTypeFromDefinition - Datenpunkt-Typ aus DpTypeDefinition struct erstellen
+// ----------------------------------------------------------------------------
+// Parameter:
+//   typeDef: DpTypeDefinition struct mit typeName, elements, elementTypes
+// Return:
+//   int errorCode: ERR_SUCCESS, ERR_TYPE_EXISTS oder ERR_CONFIG_FAILED
+// ----------------------------------------------------------------------------
+int createDpTypeFromDefinition(DpTypeDefinition typeDef)
+{
+  string typeName = typeDef.typeName;
+  logInfo("Creating dpType from definition: " + typeName, "TypeManager");
+
+  // Prüfen ob Type bereits existiert
+  if (checkTypeExists(typeName))
+  {
+    logWarning("Type already exists: " + typeName, "TypeManager");
+    return ERR_TYPE_EXISTS;
+  }
+
+  // DpTypeDefinition → dyn_dyn_string/dyn_dyn_int konvertieren
+  dyn_dyn_string elementNames;
+  dyn_dyn_int elementTypes;
+
+  // Zeile 1: Root-Struktur (Type-Name)
+  dynAppend(elementNames, makeDynString(typeName));
+  dynAppend(elementTypes, makeDynInt(DPEL_STRUCT));
+
+  // Zeilen 2-N: Elements (jeweils mit einem leeren String als Prefix für Tiefe 1)
+  for (int i = 1; i <= dynlen(typeDef.elements); i++)
+  {
+    dynAppend(elementNames, makeDynString("", typeDef.elements[i]));
+    dynAppend(elementTypes, makeDynInt(0, typeDef.elementTypes[i]));
+  }
+
+  // dpType erstellen
+  logDebug("Calling dpTypeCreate for: " + typeName, "TypeManager");
+  int result = dpTypeCreate(elementNames, elementTypes);
+
+  if (result != 0)
+  {
+    dyn_errClass err = getLastError();
+    logSevere("dpTypeCreate failed for '" + typeName + "': " + err, "TypeManager");
+    return ERR_CONFIG_FAILED;
+  }
+
+  logInfo("Successfully created dpType: " + typeName, "TypeManager");
+  return ERR_SUCCESS;
+}
+
+// ============================================================================
+// INTERNAL FUNCTIONS - Legacy (JSON mapping based)
+// ============================================================================
 
 // ----------------------------------------------------------------------------
 // buildTypeStructureFromNode - dpType-Struktur aus JSON Node aufbauen

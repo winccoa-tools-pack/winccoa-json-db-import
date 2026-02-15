@@ -291,6 +291,112 @@ class TstUnitDataExtractor : OaTest
 
   //---------------------------------------------------------------------------
   /**
+    @test Unit - extractImportData - DpTypeDefinition mit elements/types
+   */
+  public int testUnit_ExtractImportData_TypeWithChildren_FillsElementsAndTypes()
+  {
+    mapping parsedData;
+    ImportData importData;
+
+    // Test-Daten: DPEL_STRUCT mit children
+    parsedData["version"] = "1.0";
+    parsedData["metadata"] = makeMapping("createMasterDp", false);
+
+    dyn_mapping nodes;
+
+    mapping motorNode;
+    motorNode["name"] = "Motor";
+    motorNode["nodeType"] = "DPEL_STRUCT";
+
+    // Children: Speed (FLOAT), Status (INT), Running (BOOL)
+    dyn_mapping children;
+
+    mapping speed;
+    speed["name"] = "Speed";
+    speed["nodeType"] = "DPEL_FLOAT";
+    dynAppend(children, speed);
+
+    mapping status;
+    status["name"] = "Status";
+    status["nodeType"] = "DPEL_INT";
+    dynAppend(children, status);
+
+    mapping running;
+    running["name"] = "Running";
+    running["nodeType"] = "DPEL_BOOL";
+    dynAppend(children, running);
+
+    motorNode["children"] = children;
+    dynAppend(nodes, motorNode);
+    parsedData["nodes"] = nodes;
+
+    // Funktion testen
+    int rc = extractImportData(parsedData, importData);
+
+    // Assertions
+    this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte ERR_SUCCESS zurückgeben");
+    this.assertEqual(importData.typeCount, 1, "Sollte 1 Type haben");
+
+    // Type Definition prüfen
+    DpTypeDefinition typeDef = importData.dpTypes[1];
+    this.assertEqual(typeDef.typeName, "Motor", "Type Name sollte 'Motor' sein");
+    this.assertEqual(dynlen(typeDef.elements), 3, "Sollte 3 Elements haben");
+    this.assertEqual(dynlen(typeDef.elementTypes), 3, "Sollte 3 ElementTypes haben");
+
+    // Elements prüfen
+    this.assertEqual(typeDef.elements[1], "Speed", "Erstes Element sollte 'Speed' sein");
+    this.assertEqual(typeDef.elements[2], "Status", "Zweites Element sollte 'Status' sein");
+    this.assertEqual(typeDef.elements[3], "Running", "Drittes Element sollte 'Running' sein");
+
+    // ElementTypes prüfen
+    this.assertEqual(typeDef.elementTypes[1], DPEL_FLOAT, "Speed sollte DPEL_FLOAT sein");
+    this.assertEqual(typeDef.elementTypes[2], DPEL_INT, "Status sollte DPEL_INT sein");
+    this.assertEqual(typeDef.elementTypes[3], DPEL_BOOL, "Running sollte DPEL_BOOL sein");
+
+    return 0;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
+    @test Unit - extractImportData - Type ohne children
+   */
+  public int testUnit_ExtractImportData_TypeNoChildren_EmptyElementsArray()
+  {
+    mapping parsedData;
+    ImportData importData;
+
+    // Test-Daten: DPEL_STRUCT ohne children
+    parsedData["version"] = "1.0";
+    parsedData["metadata"] = makeMapping("createMasterDp", false);
+
+    dyn_mapping nodes;
+
+    mapping emptyStruct;
+    emptyStruct["name"] = "EmptyStruct";
+    emptyStruct["nodeType"] = "DPEL_STRUCT";
+    // Keine children!
+
+    dynAppend(nodes, emptyStruct);
+    parsedData["nodes"] = nodes;
+
+    //Function testen
+    int rc = extractImportData(parsedData, importData);
+
+    // Assertions
+    this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte ERR_SUCCESS zurückgeben");
+    this.assertEqual(importData.typeCount, 1, "Sollte 1 Type haben");
+
+    // Type Definition prüfen
+    DpTypeDefinition typeDef = importData.dpTypes[1];
+    this.assertEqual(typeDef.typeName, "EmptyStruct", "Type Name sollte 'EmptyStruct' sein");
+    this.assertEqual(dynlen(typeDef.elements), 0, "Sollte 0 Elements haben");
+    this.assertEqual(dynlen(typeDef.elementTypes), 0, "Sollte 0 ElementTypes haben");
+
+    return 0;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
     @brief Setup vor JEDEM Testfall
    */
   public int beforeTc(const string &testCaseId)
