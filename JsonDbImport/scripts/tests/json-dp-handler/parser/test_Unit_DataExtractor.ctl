@@ -12,70 +12,115 @@
 #uses "json-dp-handler/parser/DataExtractor"
 #uses "json-dp-handler/utils/Constants"
 #uses "json-dp-handler/types/ImportData"
-#uses "json-dp-handler/types/NodeData"
+#uses "json-dp-handler/types/InstanceData"
 #uses "json-dp-handler/types/DpTypeDefinition"
 #uses "classes/oaTest/OaTest"
 
 //-----------------------------------------------------------------------------
 /** Unit Tests für DataExtractor.ctl - Nur Mock-Daten (keine File I/O)
+
+  Neues Schema: 1 JSON = 1 dpType + N instances
 */
 class TstUnitDataExtractor : OaTest
 {
   //---------------------------------------------------------------------------
   /**
-    @test Unit - extractImportData - Einfache Node-Hierarchie extrahieren
+    @test Unit - extractImportData - dpType ohne Instances
    */
-  public int testUnit_ExtractImportData_SimpleHierarchy_ExtractsBothNodes()
+  public int testUnit_ExtractImportData_DpTypeOnly_ExtractsDpTypeDefinition()
   {
     mapping parsedData;
     ImportData importData;
 
-    // Test-Daten: Einfache Hierarchie mit 2 Nodes
+    // Test-Daten: dpType ohne instances
     parsedData["version"] = "1.0";
-    parsedData["metadata"] = makeMapping("createMasterDp", false);
 
-    dyn_mapping nodes;
+    mapping dpType;
+    dpType["name"] = "TestType";
+    dpType["createMasterDp"] = false;
 
-    // Root Node
-    mapping rootNode;
-    rootNode["name"] = "RootNode";
-    rootNode["nodeType"] = "DPEL_STRUCT";
-    rootNode["children"] = makeDynMapping();
+    // Flat elements (non-DPEL_STRUCT) - keine children
+    dyn_mapping elements;
+    dynAppend(elements, makeMapping("name", "Value", "type", "DPEL_FLOAT"));
+    dynAppend(elements, makeMapping("name", "Status", "type", "DPEL_INT"));
+    dpType["elements"] = elements;
 
-    // Child Node
-    mapping childNode;
-    childNode["name"] = "ChildNode";
-    childNode["nodeType"] = "DPEL_INT";
-
-    dynAppend(rootNode["children"], childNode);
-    dynAppend(nodes, rootNode);
-
-    parsedData["nodes"] = nodes;
+    parsedData["dpType"] = dpType;
 
     // Funktion testen
     int rc = extractImportData(parsedData, importData);
 
     // Assertions
     this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte ERR_SUCCESS zurückgeben");
-    this.assertEqual(importData.nodeCount, 2, "Sollte 2 Nodes extrahiert haben");
-    this.assertTrue(importData.typeCount >= 1, "Sollte mindestens 1 Type haben");
-    this.assertTrue(dynlen(importData.nodes) == 2, "nodes Array sollte 2 Einträge haben");
+    this.assertEqual(importData.dpType.typeName, "TestType", "dpType Name sollte TestType sein");
+    this.assertEqual(dynlen(importData.dpType.elements), 2, "Sollte 2 Elemente haben");
+    this.assertEqual(importData.dpType.elements[1], "Value", "Erstes Element sollte Value sein");
+    this.assertEqual(importData.dpType.elements[2], "Status", "Zweites Element sollte Status sein");
+    this.assertEqual(importData.instanceCount, 0, "Sollte 0 Instances haben");
 
     return 0;
   }
 
   //---------------------------------------------------------------------------
   /**
-    @test Unit - extractImportData - Keine Nodes vorhanden
+    @test Unit - extractImportData - dpType mit Instances
    */
-  public int testUnit_ExtractImportData_NoNodes_ReturnsSchemaError()
+  public int testUnit_ExtractImportData_DpTypeWithInstances_ExtractsBoth()
   {
     mapping parsedData;
     ImportData importData;
 
-    // Test-Daten ohne nodes key
+    // Test-Daten: dpType + 2 instances
     parsedData["version"] = "1.0";
-    parsedData["metadata"] = makeMapping("createMasterDp", false);
+
+    mapping dpType;
+    dpType["name"] = "Motor";
+    dpType["createMasterDp"] = true;
+
+    dyn_mapping elements;
+    dynAppend(elements, makeMapping("name", "Speed", "type", "DPEL_FLOAT"));
+    dynAppend(elements, makeMapping("name", "Running", "type", "DPEL_BOOL"));
+    dpType["elements"] = elements;
+
+    parsedData["dpType"] = dpType;
+
+    // Instances
+    dyn_mapping instances;
+    dynAppend(instances, makeMapping("name", "Motor001"));
+    dynAppend(instances, makeMapping("name", "Motor002"));
+    parsedData["instances"] = instances;
+
+    // Funktion testen
+    int rc = extractImportData(parsedData, importData);
+
+    // Assertions
+    this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte ERR_SUCCESS zurückgeben");
+    this.assertEqual(importData.dpType.typeName, "Motor", "dpType Name sollte Motor sein");
+    this.assertEqual(importData.dpType.createMasterDp, true, "createMasterDp sollte true sein");
+    this.assertEqual(importData.dpType.masterDpName, "_mp_Motor", "masterDpName sollte _mp_Motor sein (auto-generated)");
+    this.assertEqual(importData.instanceCount, 2, "Sollte 2 Instances haben");
+
+    InstanceData inst1 = importData.instances[1];
+    InstanceData inst2 = importData.instances[2];
+
+    this.assertEqual(inst1.name, "Motor001", "Erste Instance sollte Motor001 sein");
+    this.assertEqual(inst2.name, "Motor002", "Zweite Instance sollte Motor002 sein");
+
+    return 0;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
+    @test Unit - extractImportData - dpType fehlt (Schema-Fehler)
+   */
+  public int testUnit_ExtractImportData_MissingDpType_ReturnsSchemaError()
+  {
+    mapping parsedData;
+    ImportData importData;
+
+    // Test-Daten ohne dpType
+    parsedData["version"] = "1.0";
+    parsedData["instances"] = makeDynMapping();
 
     // Funktion testen
     int rc = extractImportData(parsedData, importData);
@@ -88,309 +133,208 @@ class TstUnitDataExtractor : OaTest
 
   //---------------------------------------------------------------------------
   /**
-    @test Unit - extractImportData - Leere Nodes Array
+    @test Unit - extractImportData - dpType.name fehlt
    */
-  public int testUnit_ExtractImportData_EmptyNodes_ReturnsZeroCounts()
+  public int testUnit_ExtractImportData_MissingDpTypeName_ReturnsSchemaError()
   {
     mapping parsedData;
     ImportData importData;
 
-    // Test-Daten mit leerem nodes array
+    // Test-Daten: dpType ohne name
     parsedData["version"] = "1.0";
-    parsedData["metadata"] = makeMapping("createMasterDp", false);
-    parsedData["nodes"] = makeDynMapping();
+
+    mapping dpType;
+    dpType["createMasterDp"] = false;
+    dpType["elements"] = makeDynMapping();
+
+    parsedData["dpType"] = dpType;
 
     // Funktion testen
     int rc = extractImportData(parsedData, importData);
 
     // Assertions
-    this.assertEqual(rc, ERR_SUCCESS, "Sollte ERR_SUCCESS zurückgeben");
-    this.assertEqual(importData.nodeCount, 0, "Sollte 0 Nodes haben");
-    this.assertEqual(importData.typeCount, 0, "Sollte 0 Types haben");
+    this.assertEqual(rc, ERR_SCHEMA_VALIDATION, "Sollte ERR_SCHEMA_VALIDATION zurückgeben");
 
     return 0;
   }
 
   //---------------------------------------------------------------------------
   /**
-    @test Unit - extractImportData - Verschachtelte Hierarchie (3 Ebenen)
+    @test Unit - extractImportData - Element Types korrekt gemappt
    */
-  public int testUnit_ExtractImportData_NestedHierarchy_BuildsCorrectPaths()
+  public int testUnit_ExtractImportData_ElementTypes_MapsCorrectly()
   {
     mapping parsedData;
     ImportData importData;
 
-    // Test-Daten: 3-stufige Hierarchie
+    // Test-Daten: dpType mit verschiedenen Element-Typen
     parsedData["version"] = "1.0";
-    parsedData["metadata"] = makeMapping("createMasterDp", false);
 
-    dyn_mapping nodes;
+    mapping dpType;
+    dpType["name"] = "ComplexType";
+    dpType["createMasterDp"] = false;
 
-    // Level 1: Root
-    mapping level1;
-    level1["name"] = "Level1";
-    level1["nodeType"] = "DPEL_STRUCT";
+    dyn_mapping elements;
+    dynAppend(elements, makeMapping("name", "IntVal", "type", "DPEL_INT"));
+    dynAppend(elements, makeMapping("name", "FloatVal", "type", "DPEL_FLOAT"));
+    dynAppend(elements, makeMapping("name", "BoolVal", "type", "DPEL_BOOL"));
+    dynAppend(elements, makeMapping("name", "StringVal", "type", "DPEL_STRING"));
+    dpType["elements"] = elements;
 
-    // Level 2: Child
-    mapping level2;
-    level2["name"] = "Level2";
-    level2["nodeType"] = "DPEL_STRUCT";
-
-    // Level 3: Grandchild
-    mapping level3;
-    level3["name"] = "Level3";
-    level3["nodeType"] = "DPEL_INT";
-
-    // Hierarchie aufbauen
-    dyn_mapping level2Children;
-    dynAppend(level2Children, level3);
-    level2["children"] = level2Children;
-
-    dyn_mapping level1Children;
-    dynAppend(level1Children, level2);
-    level1["children"] = level1Children;
-
-    dynAppend(nodes, level1);
-    parsedData["nodes"] = nodes;
+    parsedData["dpType"] = dpType;
 
     // Funktion testen
     int rc = extractImportData(parsedData, importData);
 
     // Assertions
     this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte ERR_SUCCESS zurückgeben");
-    this.assertEqual(importData.nodeCount, 3, "Sollte 3 Nodes extrahiert haben");
-    this.assertTrue(dynlen(importData.nodes) == 3, "nodes Array sollte 3 Einträge haben");
+    this.assertEqual(dynlen(importData.dpType.elementTypes), 4, "Sollte 4 Element-Types haben");
+    this.assertEqual(importData.dpType.elementTypes[1], DPEL_INT, "Erster Type sollte DPEL_INT sein");
+    this.assertEqual(importData.dpType.elementTypes[2], DPEL_FLOAT, "Zweiter Type sollte DPEL_FLOAT sein");
+    this.assertEqual(importData.dpType.elementTypes[3], DPEL_BOOL, "Dritter Type sollte DPEL_BOOL sein");
+    this.assertEqual(importData.dpType.elementTypes[4], DPEL_STRING, "Vierter Type sollte DPEL_STRING sein");
 
     return 0;
   }
 
   //---------------------------------------------------------------------------
   /**
-    @test Unit - extractImportData - Multiple Root Nodes
+    @test Unit - extractImportData - Instance mit Configs
    */
-  public int testUnit_ExtractImportData_MultipleRoots_ExtractsBothRoots()
+  public int testUnit_ExtractImportData_InstanceWithConfigs_ExtractsConfigs()
   {
     mapping parsedData;
     ImportData importData;
 
-    // Test-Daten: 2 Root Nodes
+    // Test-Daten: dpType + instance mit configs (delta pattern)
     parsedData["version"] = "1.0";
-    parsedData["metadata"] = makeMapping("createMasterDp", false);
 
-    dyn_mapping nodes;
+    mapping dpType;
+    dpType["name"] = "Sensor";
+    dpType["createMasterDp"] = false;
+    dpType["elements"] = makeDynMapping(
+                           makeMapping("name", "Value", "type", "DPEL_FLOAT")
+                         );
 
-    // Root 1
-    mapping root1;
-    root1["name"] = "Root1";
-    root1["nodeType"] = "DPEL_STRUCT";
-    root1["children"] = makeDynMapping();
+    parsedData["dpType"] = dpType;
 
-    // Root 2
-    mapping root2;
-    root2["name"] = "Root2";
-    root2["nodeType"] = "DPEL_STRUCT";
-    root2["children"] = makeDynMapping();
+    // Instance mit delta configs (only differences from master DP)
+    mapping configs;
+    configs["Value._archive"] = makeMapping("_archive", makeMapping("_type", 1));
 
-    dynAppend(nodes, root1);
-    dynAppend(nodes, root2);
-
-    parsedData["nodes"] = nodes;
+    dyn_mapping instances;
+    dynAppend(instances, makeMapping("name", "Sensor001", "configs", configs));
+    parsedData["instances"] = instances;
 
     // Funktion testen
     int rc = extractImportData(parsedData, importData);
 
     // Assertions
     this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte ERR_SUCCESS zurückgeben");
-    this.assertEqual(importData.nodeCount, 2, "Sollte 2 Nodes extrahiert haben");
-    this.assertEqual(importData.typeCount, 2, "Sollte 2 Types haben (beide DPEL_STRUCT)");
+    this.assertEqual(importData.instanceCount, 1, "Sollte 1 Instance haben");
+
+    InstanceData inst = importData.instances[1];
+    this.assertEqual(inst.name, "Sensor001", "Instance Name sollte Sensor001 sein");
+    this.assertTrue(mappingHasKey(inst.configs, "Value._archive"), "configs sollte Value._archive key haben");
 
     return 0;
   }
 
   //---------------------------------------------------------------------------
   /**
-    @test Unit - extractImportData - Node ohne Name
+    @test Unit - extractImportData - Hierarchische Struktur mit children
    */
-  public int testUnit_ExtractImportData_NodeMissingName_SkipsInvalidNode()
+  public int testUnit_ExtractImportData_HierarchicalStructure_FlattensCorrectly()
   {
     mapping parsedData;
     ImportData importData;
 
-    // Test-Daten: Node ohne "name" field
+    // Test-Daten: Hierarchische Struktur mit children
     parsedData["version"] = "1.0";
-    parsedData["metadata"] = makeMapping("createMasterDp", false);
 
-    dyn_mapping nodes;
+    mapping dpType;
+    dpType["name"] = "TestType";
+    dpType["createMasterDp"] = true;
 
-    mapping badNode;
-    badNode["nodeType"] = "DPEL_INT";
-    // name fehlt!
+    // DPEL_STRUCT mit children
+    mapping structElem = makeMapping("name", "General", "type", "DPEL_STRUCT");
+    structElem["children"] = makeDynMapping(
+                               makeMapping("name", "ProductFamily", "type", "DPEL_STRING"),
+                               makeMapping("name", "SwitchgearType", "type", "DPEL_STRING")
+                             );
 
-    dynAppend(nodes, badNode);
-    parsedData["nodes"] = nodes;
-
-    // Funktion testen
-    int rc = extractImportData(parsedData, importData);
-
-    // Assertions - sollte erfolgreich sein, aber 0 nodes haben
-    this.assertEqual(rc, ERR_SUCCESS, "Sollte ERR_SUCCESS zurückgeben");
-    this.assertEqual(importData.nodeCount, 0, "Sollte 0 Nodes haben (fehlerhafter Node wird übersprungen)");
-
-    return 0;
-  }
-
-  //---------------------------------------------------------------------------
-  /**
-    @test Unit - extractImportData - Unique Types Sammlung
-   */
-  public int testUnit_ExtractImportData_UniqueTypes_CollectsOnlyStructTypes()
-  {
-    mapping parsedData;
-    ImportData importData;
-
-    // Test-Daten: Mehrere Nodes mit DPEL_STRUCT (sollten als unique types gesammelt werden)
-    parsedData["version"] = "1.0";
-    parsedData["metadata"] = makeMapping("createMasterDp", false);
-
-    dyn_mapping nodes;
-
-    // Root mit DPEL_STRUCT
-    mapping root;
-    root["name"] = "MyStruct";
-    root["nodeType"] = "DPEL_STRUCT";
-
-    // Child 1 mit DPEL_INT (sollte nicht als Type gezählt werden)
-    mapping child1;
-    child1["name"] = "Value1";
-    child1["nodeType"] = "DPEL_INT";
-
-    // Child 2 mit DPEL_STRUCT (sollte als Type gezählt werden)
-    mapping child2;
-    child2["name"] = "SubStruct";
-    child2["nodeType"] = "DPEL_STRUCT";
-    child2["children"] = makeDynMapping();
-
-    dyn_mapping rootChildren;
-    dynAppend(rootChildren, child1);
-    dynAppend(rootChildren, child2);
-    root["children"] = rootChildren;
-
-    dynAppend(nodes, root);
-    parsedData["nodes"] = nodes;
+    dpType["elements"] = makeDynMapping(structElem);
+    parsedData["dpType"] = dpType;
 
     // Funktion testen
     int rc = extractImportData(parsedData, importData);
 
     // Assertions
     this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte ERR_SUCCESS zurückgeben");
-    this.assertEqual(importData.nodeCount, 3, "Sollte 3 Nodes haben");
-    this.assertEqual(importData.typeCount, 2, "Sollte 2 DPEL_STRUCT Types haben");
+    this.assertEqual(importData.dpType.masterDpName, "_mp_TestType", "masterDpName sollte auto-generated sein");
+
+    // Should have 3 flattened elements: General, General.ProductFamily, General.SwitchgearType
+    this.assertEqual(dynlen(importData.dpType.elements), 3, "Sollte 3 flattened elements haben");
+    this.assertEqual(importData.dpType.elements[1], "General", "Erstes Element sollte General sein");
+    this.assertEqual(importData.dpType.elements[2], "General.ProductFamily", "Zweites Element sollte General.ProductFamily sein");
+    this.assertEqual(importData.dpType.elements[3], "General.SwitchgearType", "Drittes Element sollte General.SwitchgearType sein");
+
+    // Check types
+    this.assertEqual(importData.dpType.elementTypes[1], DPEL_STRUCT, "General sollte DPEL_STRUCT sein");
+    this.assertEqual(importData.dpType.elementTypes[2], DPEL_STRING, "General.ProductFamily sollte DPEL_STRING sein");
+    this.assertEqual(importData.dpType.elementTypes[3], DPEL_STRING, "General.SwitchgearType sollte DPEL_STRING sein");
 
     return 0;
   }
 
   //---------------------------------------------------------------------------
   /**
-    @test Unit - extractImportData - DpTypeDefinition mit elements/types
+    @test Unit - extractImportData - Nested DPEL_STRUCT (3 Ebenen)
    */
-  public int testUnit_ExtractImportData_TypeWithChildren_FillsElementsAndTypes()
+  public int testUnit_ExtractImportData_NestedStructure_FlattensCorrectly()
   {
     mapping parsedData;
     ImportData importData;
 
-    // Test-Daten: DPEL_STRUCT mit children
+    // Test-Daten: 3-level nested structure
     parsedData["version"] = "1.0";
-    parsedData["metadata"] = makeMapping("createMasterDp", false);
 
-    dyn_mapping nodes;
+    mapping dpType;
+    dpType["name"] = "ComplexType";
+    dpType["createMasterDp"] = false;
 
-    mapping motorNode;
-    motorNode["name"] = "Motor";
-    motorNode["nodeType"] = "DPEL_STRUCT";
+    // Level 3: DPEL_STRUCT with DPEL_FLOAT children
+    mapping level3 = makeMapping("name", "Voltage", "type", "DPEL_STRUCT");
+    level3["children"] = makeDynMapping(
+                           makeMapping("name", "L1", "type", "DPEL_FLOAT"),
+                           makeMapping("name", "L2", "type", "DPEL_FLOAT")
+                         );
 
-    // Children: Speed (FLOAT), Status (INT), Running (BOOL)
-    dyn_mapping children;
+    // Level 2: DPEL_STRUCT with DPEL_STRUCT child
+    mapping level2 = makeMapping("name", "ValueMappings", "type", "DPEL_STRUCT");
+    level2["children"] = makeDynMapping(level3);
 
-    mapping speed;
-    speed["name"] = "Speed";
-    speed["nodeType"] = "DPEL_FLOAT";
-    dynAppend(children, speed);
-
-    mapping status;
-    status["name"] = "Status";
-    status["nodeType"] = "DPEL_INT";
-    dynAppend(children, status);
-
-    mapping running;
-    running["name"] = "Running";
-    running["nodeType"] = "DPEL_BOOL";
-    dynAppend(children, running);
-
-    motorNode["children"] = children;
-    dynAppend(nodes, motorNode);
-    parsedData["nodes"] = nodes;
+    dpType["elements"] = makeDynMapping(level2);
+    parsedData["dpType"] = dpType;
 
     // Funktion testen
     int rc = extractImportData(parsedData, importData);
 
     // Assertions
     this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte ERR_SUCCESS zurückgeben");
-    this.assertEqual(importData.typeCount, 1, "Sollte 1 Type haben");
 
-    // Type Definition prüfen
-    DpTypeDefinition typeDef = importData.dpTypes[1];
-    this.assertEqual(typeDef.typeName, "Motor", "Type Name sollte 'Motor' sein");
-    this.assertEqual(dynlen(typeDef.elements), 3, "Sollte 3 Elements haben");
-    this.assertEqual(dynlen(typeDef.elementTypes), 3, "Sollte 3 ElementTypes haben");
+    // Should have 4 flattened elements: ValueMappings, ValueMappings.Voltage, ValueMappings.Voltage.L1, ValueMappings.Voltage.L2
+    this.assertEqual(dynlen(importData.dpType.elements), 4, "Sollte 4 flattened elements haben");
+    this.assertEqual(importData.dpType.elements[1], "ValueMappings", "Element 1 sollte ValueMappings sein");
+    this.assertEqual(importData.dpType.elements[2], "ValueMappings.Voltage", "Element 2 sollte ValueMappings.Voltage sein");
+    this.assertEqual(importData.dpType.elements[3], "ValueMappings.Voltage.L1", "Element 3 sollte ValueMappings.Voltage.L1 sein");
+    this.assertEqual(importData.dpType.elements[4], "ValueMappings.Voltage.L2", "Element 4 sollte ValueMappings.Voltage.L2 sein");
 
-    // Elements prüfen
-    this.assertEqual(typeDef.elements[1], "Speed", "Erstes Element sollte 'Speed' sein");
-    this.assertEqual(typeDef.elements[2], "Status", "Zweites Element sollte 'Status' sein");
-    this.assertEqual(typeDef.elements[3], "Running", "Drittes Element sollte 'Running' sein");
-
-    // ElementTypes prüfen
-    this.assertEqual(typeDef.elementTypes[1], DPEL_FLOAT, "Speed sollte DPEL_FLOAT sein");
-    this.assertEqual(typeDef.elementTypes[2], DPEL_INT, "Status sollte DPEL_INT sein");
-    this.assertEqual(typeDef.elementTypes[3], DPEL_BOOL, "Running sollte DPEL_BOOL sein");
-
-    return 0;
-  }
-
-  //---------------------------------------------------------------------------
-  /**
-    @test Unit - extractImportData - Type ohne children
-   */
-  public int testUnit_ExtractImportData_TypeNoChildren_EmptyElementsArray()
-  {
-    mapping parsedData;
-    ImportData importData;
-
-    // Test-Daten: DPEL_STRUCT ohne children
-    parsedData["version"] = "1.0";
-    parsedData["metadata"] = makeMapping("createMasterDp", false);
-
-    dyn_mapping nodes;
-
-    mapping emptyStruct;
-    emptyStruct["name"] = "EmptyStruct";
-    emptyStruct["nodeType"] = "DPEL_STRUCT";
-    // Keine children!
-
-    dynAppend(nodes, emptyStruct);
-    parsedData["nodes"] = nodes;
-
-    //Function testen
-    int rc = extractImportData(parsedData, importData);
-
-    // Assertions
-    this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte ERR_SUCCESS zurückgeben");
-    this.assertEqual(importData.typeCount, 1, "Sollte 1 Type haben");
-
-    // Type Definition prüfen
-    DpTypeDefinition typeDef = importData.dpTypes[1];
-    this.assertEqual(typeDef.typeName, "EmptyStruct", "Type Name sollte 'EmptyStruct' sein");
-    this.assertEqual(dynlen(typeDef.elements), 0, "Sollte 0 Elements haben");
-    this.assertEqual(dynlen(typeDef.elementTypes), 0, "Sollte 0 ElementTypes haben");
+    // Check types
+    this.assertEqual(importData.dpType.elementTypes[1], DPEL_STRUCT, "ValueMappings sollte DPEL_STRUCT sein");
+    this.assertEqual(importData.dpType.elementTypes[2], DPEL_STRUCT, "ValueMappings.Voltage sollte DPEL_STRUCT sein");
+    this.assertEqual(importData.dpType.elementTypes[3], DPEL_FLOAT, "ValueMappings.Voltage.L1 sollte DPEL_FLOAT sein");
+    this.assertEqual(importData.dpType.elementTypes[4], DPEL_FLOAT, "ValueMappings.Voltage.L2 sollte DPEL_FLOAT sein");
 
     return 0;
   }

@@ -1,0 +1,180 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/schemas/winccoa-dptype-instance.schema.json",
+  "title": "WinCC OA dpType + Instances Import Schema",
+  "description": "Schema for importing a single dpType with multiple instances into WinCC OA",
+  "type": "object",
+  "required": ["version", "dpType"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Schema version",
+      "const": "1.0"
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional description of the JSON file itself (not the dpType)"
+    },
+    "dpType": {
+      "type": "object",
+      "description": "DataPoint Type definition with hierarchical structure",
+      "required": ["name", "createMasterDp", "elements"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the dpType",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "createMasterDp": {
+          "type": "boolean",
+          "description": "Whether to create a master datapoint (_mp_<typeName>)"
+        },
+        "elements": {
+          "type": "array",
+          "description": "Array of elements (hierarchical structure)",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/element"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "instances": {
+      "type": "array",
+      "description": "Array of datapoint instances (optional)",
+      "items": {
+        "$ref": "#/definitions/instance"
+      }
+    }
+  },
+  "additionalProperties": false,
+  
+  "definitions": {
+    "element": {
+      "type": "object",
+      "description": "Element definition (can be terminal or struct with children)",
+      "required": ["name", "type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Element name",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Element type (WinCC OA DPEL_* constant)",
+          "enum": [
+            "DPEL_INT",
+            "DPEL_UINT",
+            "DPEL_FLOAT",
+            "DPEL_BOOL",
+            "DPEL_STRING",
+            "DPEL_CHAR",
+            "DPEL_LONG",
+            "DPEL_ULONG",
+            "DPEL_BIT32",
+            "DPEL_BIT64",
+            "DPEL_BLOB",
+            "DPEL_STRUCT",
+            "DPEL_DYN_INT",
+            "DPEL_DYN_UINT",
+            "DPEL_DYN_FLOAT",
+            "DPEL_DYN_BOOL",
+            "DPEL_DYN_STRING",
+            "DPEL_DYN_CHAR"
+          ]
+        },
+        "children": {
+          "type": "array",
+          "description": "Child elements (only for DPEL_STRUCT type)",
+          "items": {
+            "$ref": "#/definitions/element"
+          }
+        },
+        "defaultConfigs": {
+          "type": "object",
+          "description": "Default PowerConfigs for this element in master DP",
+          "patternProperties": {
+            "^_[a-z_]+$": {
+              "type": "object",
+              "description": "PowerConfig (e.g., _original, _archive, _alert_hdl, _common)"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "DPEL_STRUCT"
+              }
+            }
+          },
+          "then": {
+            "required": ["children"],
+            "properties": {
+              "children": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "const": "DPEL_STRUCT"
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": ["children"]
+            }
+          }
+        }
+      ]
+    },
+    
+    "instance": {
+      "type": "object",
+      "description": "Datapoint instance with optional delta configs",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Instance name (datapoint name)",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "configs": {
+          "type": "object",
+          "description": "Element-specific PowerConfigs (only deltas, not inherited from master)",
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_.]*$": {
+              "type": "object",
+              "description": "Element path (e.g., 'Result.HealthValue') with PowerConfigs",
+              "patternProperties": {
+                "^_[a-z_]+$": {
+                  "type": "object",
+                  "description": "PowerConfig (e.g., _original, _archive, _alert_hdl)"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

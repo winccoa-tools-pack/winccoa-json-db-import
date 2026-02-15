@@ -1,45 +1,38 @@
 {
   "version": "1.0",
-  "description": "Valid simple test fixture - only _common config",
-  "metadata": {
-    "createMasterDp": false
-  },
-  "nodes": [
-    {
-      "name": "TestSystem",
-      "nodeType": "DPEL_STRUCT",
-      "configs": {
-        "_common": {}
+  "description": "Valid simple test fixture - TestType with 1 instance",
+  
+  "dpType": {
+    "name": "TestType",
+    "createMasterDp": false,
+    
+    "elements": [
+      {
+        "name": "Value",
+        "type": "DPEL_FLOAT"
       },
-      "children": [
-        {
-          "name": "TestDP001",
-          "nodeType": "DPEL_STRUCT",
-          "configs": {
-            "_original": {}
-          },
-          "children": [
-            {
-              "name": "Value",
-              "nodeType": "DPEL_FLOAT",
-              "configs": {
-                "_original": {
-                  "_value": 123.45
-                }
-              }
-            },
-            {
-              "name": "Status",
-              "nodeType": "DPEL_INT",
-              "configs": {
-                "_original": {
-                  "_value": 1
-                }
-              }
-            }
-          ]
+      {
+        "name": "Status",
+        "type": "DPEL_INT"
+      }
+    ]
+  },
+  
+  "instances": [
+    {
+      "name": "TestDP001",
+      "configs": {
+        "Value._original": {
+          "_original": {
+            "_value": 123.45
+          }
+        },
+        "Status._original": {
+          "_original": {
+            "_value": 1
+          }
         }
-      ]
+      }
     }
   ]
 }

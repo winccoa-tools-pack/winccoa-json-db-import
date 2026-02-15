@@ -1,0 +1,233 @@
+{
+  "version": "1.0",
+  "description": "Complex Switchgear example - hierarchical structure with General, ValueMappings, Result sections",
+  
+  "dpType": {
+    "name": "Switchgear",
+    "createMasterDp": true,
+    
+    "elements": [
+      {
+        "name": "General",
+        "type": "DPEL_STRUCT",
+        "children": [
+          {
+            "name": "ProductFamily",
+            "type": "DPEL_STRING"
+          },
+          {
+            "name": "SwitchgearType",
+            "type": "DPEL_STRING"
+          }
+        ]
+      },
+      {
+        "name": "ValueMappings",
+        "type": "DPEL_STRUCT",
+        "children": [
+          {
+            "name": "Voltage",
+            "type": "DPEL_STRUCT",
+            "children": [
+              {
+                "name": "L1",
+                "type": "DPEL_FLOAT",
+                "defaultConfigs": {
+                  "_archive": {
+                    "_type": 1,
+                    "_class": 1,
+                    "_smoothing": 1
+                  },
+                  "_alert_hdl": {
+                    "_type": 0,
+                    "_min_value": 0.0,
+                    "_max_value": 500.0
+                  }
+                }
+              },
+              {
+                "name": "L2",
+                "type": "DPEL_FLOAT",
+                "defaultConfigs": {
+                  "_archive": {
+                    "_type": 1,
+                    "_class": 1,
+                    "_smoothing": 1
+                  },
+                  "_alert_hdl": {
+                    "_type": 0,
+                    "_min_value": 0.0,
+                    "_max_value": 500.0
+                  }
+                }
+              },
+              {
+                "name": "L3",
+                "type": "DPEL_FLOAT",
+                "defaultConfigs": {
+                  "_archive": {
+                    "_type": 1,
+                    "_class": 1,
+                    "_smoothing": 1
+                  },
+                  "_alert_hdl": {
+                    "_type": 0,
+                    "_min_value": 0.0,
+                    "_max_value": 500.0
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "Current",
+            "type": "DPEL_STRUCT",
+            "children": [
+              {
+                "name": "L1",
+                "type": "DPEL_FLOAT",
+                "defaultConfigs": {
+                  "_archive": {
+                    "_type": 1,
+                    "_class": 1,
+                    "_smoothing": 1
+                  },
+                  "_alert_hdl": {
+                    "_type": 0,
+                    "_min_value": 0.0,
+                    "_max_value": 1000.0
+                  }
+                }
+              },
+              {
+                "name": "L2",
+                "type": "DPEL_FLOAT",
+                "defaultConfigs": {
+                  "_archive": {
+                    "_type": 1,
+                    "_class": 1,
+                    "_smoothing": 1
+                  },
+                  "_alert_hdl": {
+                    "_type": 0,
+                    "_min_value": 0.0,
+                    "_max_value": 1000.0
+                  }
+                }
+              },
+              {
+                "name": "L3",
+                "type": "DPEL_FLOAT",
+                "defaultConfigs": {
+                  "_archive": {
+                    "_type": 1,
+                    "_class": 1,
+                    "_smoothing": 1
+                  },
+                  "_alert_hdl": {
+                    "_type": 0,
+                    "_min_value": 0.0,
+                    "_max_value": 1000.0
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "Temperature",
+            "type": "DPEL_STRUCT",
+            "children": [
+              {
+                "name": "L1",
+                "type": "DPEL_FLOAT",
+                "defaultConfigs": {
+                  "_archive": {
+                    "_type": 1,
+                    "_class": 1,
+                    "_smoothing": 1
+                  },
+                  "_alert_hdl": {
+                    "_type": 0,
+                    "_min_value": -50.0,
+                    "_max_value": 150.0
+                  }
+                }
+              },
+              {
+                "name": "L2",
+                "type": "DPEL_FLOAT",
+                "defaultConfigs": {
+                  "_archive": {
+                    "_type": 1,
+                    "_class": 1,
+                    "_smoothing": 1
+                  },
+                  "_alert_hdl": {
+                    "_type": 0,
+                    "_min_value": -50.0,
+                    "_max_value": 150.0
+                  }
+                }
+              },
+              {
+                "name": "L3",
+                "type": "DPEL_FLOAT",
+                "defaultConfigs": {
+                  "_archive": {
+                    "_type": 1,
+                    "_class": 1,
+                    "_smoothing": 1
+                  },
+                  "_alert_hdl": {
+                    "_type": 0,
+                    "_min_value": -50.0,
+                    "_max_value": 150.0
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Result",
+        "type": "DPEL_STRUCT",
+        "children": [
+          {
+            "name": "HealthValue",
+            "type": "DPEL_INT"
+          },
+          {
+            "name": "HealthMsg",
+            "type": "DPEL_STRING"
+          },
+          {
+            "name": "HealthState",
+            "type": "DPEL_INT"
+          }
+        ]
+      }
+    ]
+  },
+  
+  "instances": [
+    {
+      "name": "SW_AIS_CC"
+    },
+    {
+      "name": "SW_GIS_CB"
+    },
+    {
+      "name": "SW_GIS_BC",
+      "configs": {
+        "Result.HealthValue": {
+          "_archive": {
+            "_type": 1,
+            "_class": 1,
+            "_smoothing": 1
+          }
+        }
+      }
+    }
+  ]
+}

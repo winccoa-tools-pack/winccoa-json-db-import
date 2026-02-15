@@ -1,7 +1,13 @@
 {
-  "description": "Missing version field",
-  "metadata": {
-    "createMasterDp": false
-  },
-  "nodes": []
+  "description": "Invalid: missing version field",
+  "dpType": {
+    "name": "TestType",
+    "createMasterDp": false,
+    "elements": [
+      {
+        "name": "Value",
+        "type": "DPEL_FLOAT"
+      }
+    ]
+  }
 }

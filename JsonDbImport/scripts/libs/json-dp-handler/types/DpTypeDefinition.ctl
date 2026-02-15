@@ -11,10 +11,11 @@
 struct DpTypeDefinition
 {
   string typeName;              // Name des dpTypes (z.B. "ExampleType")
+  string description;           // Description (not used - set via _common config in instances)
   dyn_string elements;          // Element-Namen (z.B. ["value", "status"])
   dyn_int elementTypes;         // Element-Typen (DPEL_INT, DPEL_FLOAT, etc.)
   bool createMasterDp;          // Soll Master-DP erstellt werden?
-  string masterDpName;          // Name des Master-DP (falls createMasterDp = true)
+  string masterDpName;          // Name des Master-DP (auto-generated as _mp_<typeName>)
   anytype masterConfigs;        // Master-DP Konfigurationen (als mapping oder struct)
 };
 

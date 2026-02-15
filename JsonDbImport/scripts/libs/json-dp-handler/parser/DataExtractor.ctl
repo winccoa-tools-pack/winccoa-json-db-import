@@ -106,16 +106,6 @@ int _buildTypeDefinition(mapping dpTypeMapping, DpTypeDefinition &typeDef)
 
   typeDef.typeName = dpTypeMapping["name"];
 
-  // Description extrahieren (OPTIONAL)
-  if (mappingHasKey(dpTypeMapping, "description"))
-  {
-    typeDef.description = dpTypeMapping["description"];
-  }
-  else
-  {
-    typeDef.description = "";
-  }
-
   // createMasterDp extrahieren (REQUIRED)
   if (!mappingHasKey(dpTypeMapping, "createMasterDp"))
   {
@@ -125,15 +115,11 @@ int _buildTypeDefinition(mapping dpTypeMapping, DpTypeDefinition &typeDef)
 
   typeDef.createMasterDp = dpTypeMapping["createMasterDp"];
 
-  // masterDpName extrahieren (OPTIONAL)
-  if (mappingHasKey(dpTypeMapping, "masterDpName"))
-  {
-    typeDef.masterDpName = dpTypeMapping["masterDpName"];
-  }
-  else
-  {
-    typeDef.masterDpName = "";
-  }
+  // masterDpName auto-generate as _mp_<typeName>
+  typeDef.masterDpName = "_mp_" + typeDef.typeName;
+
+  // Description not used (set in _common config instead)
+  typeDef.description = "";
 
   // Elements extrahieren (REQUIRED)
   if (!mappingHasKey(dpTypeMapping, "elements"))
@@ -147,28 +133,11 @@ int _buildTypeDefinition(mapping dpTypeMapping, DpTypeDefinition &typeDef)
   typeDef.elements = makeDynString();
   typeDef.elementTypes = makeDynInt();
 
+  // Recursively extract all elements (hierarchical structure with children)
   for (int i = 1; i <= dynlen(elements); i++)
   {
     mapping element = elements[i];
-
-    if (!mappingHasKey(element, "name") || !mappingHasKey(element, "type"))
-    {
-      logWarning("Element " + i + " missing name or type", "DataExtractor");
-      continue;
-    }
-
-    string elementName = element["name"];
-    string elementTypeStr = element["type"];
-    int elementType = _mapNodeTypeToElementType(elementTypeStr);
-
-    if (elementType == 0)
-    {
-      logWarning("Unknown element type: " + elementTypeStr, "DataExtractor");
-      continue;
-    }
-
-    dynAppend(typeDef.elements, elementName);
-    dynAppend(typeDef.elementTypes, elementType);
+    _extractElementsRecursive(element, "", typeDef.elements, typeDef.elementTypes);
   }
 
   logDebug("Built dpType: " + typeDef.typeName + " with " +
@@ -197,15 +166,8 @@ int _buildInstanceData(mapping instanceMapping, InstanceData &instance)
 
   instance.name = instanceMapping["name"];
 
-  // Description extrahieren (OPTIONAL)
-  if (mappingHasKey(instanceMapping, "description"))
-  {
-    instance.description = instanceMapping["description"];
-  }
-  else
-  {
-    instance.description = "";
-  }
+  // Description not used (set in _common config instead)
+  instance.description = "";
 
   // Configs extrahieren (OPTIONAL)
   if (mappingHasKey(instanceMapping, "configs"))
@@ -220,6 +182,56 @@ int _buildInstanceData(mapping instanceMapping, InstanceData &instance)
   logDebug("Built instance: " + instance.name, "DataExtractor");
 
   return ERR_SUCCESS;
+}
+
+// ----------------------------------------------------------------------------
+// _extractElementsRecursive - Recursively extracts elements from hierarchical structure
+// ----------------------------------------------------------------------------
+// Parameter:
+//   element: JSON element mapping
+//   parentPath: Parent path prefix (e.g. "ValueMappings.Voltage")
+//   elements: Output - flattened element names array (e.g. "ValueMappings.Voltage.L1")
+//   elementTypes: Output - corresponding element types array
+// Return:
+//   void
+// ----------------------------------------------------------------------------
+void _extractElementsRecursive(mapping element, string parentPath,
+                               dyn_string &elements, dyn_int &elementTypes)
+{
+  if (!mappingHasKey(element, "name") || !mappingHasKey(element, "type"))
+  {
+    logWarning("Element missing name or type", "DataExtractor");
+    return;
+  }
+
+  string elementName = element["name"];
+  string elementTypeStr = element["type"];
+  int elementType = _mapNodeTypeToElementType(elementTypeStr);
+
+  if (elementType == 0)
+  {
+    logWarning("Unknown element type: " + elementTypeStr, "DataExtractor");
+    return;
+  }
+
+  // Build full path (e.g. "ValueMappings.Voltage.L1")
+  string fullPath = (parentPath == "") ? elementName : parentPath + "." + elementName;
+
+  // Add this element to output arrays
+  dynAppend(elements, fullPath);
+  dynAppend(elementTypes, elementType);
+
+  // If DPEL_STRUCT, recursively process children
+  if (elementType == DPEL_STRUCT && mappingHasKey(element, "children"))
+  {
+    dyn_mapping children = element["children"];
+
+    for (int i = 1; i <= dynlen(children); i++)
+    {
+      mapping child = children[i];
+      _extractElementsRecursive(child, fullPath, elements, elementTypes);
+    }
+  }
 }
 
 // ----------------------------------------------------------------------------

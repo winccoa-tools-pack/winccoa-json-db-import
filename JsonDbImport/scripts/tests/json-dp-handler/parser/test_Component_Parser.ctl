@@ -13,7 +13,7 @@
 #uses "json-dp-handler/parser/DataExtractor"
 #uses "json-dp-handler/utils/Constants"
 #uses "json-dp-handler/types/ImportData"
-#uses "json-dp-handler/types/NodeData"
+#uses "json-dp-handler/types/InstanceData"
 #uses "json-dp-handler/types/DpTypeDefinition"
 #uses "classes/oaTest/OaTest"
 
@@ -24,14 +24,16 @@ const string TEST_DATA_PATH = DATA_REL_PATH + "import/test/";
 
 //-----------------------------------------------------------------------------
 /** Component Tests für Parser Layer - Read + Parse + Extract mit echten JSONs
+
+  Neues Schema: 1 JSON = 1 dpType + N instances
 */
 class TstComponentParser : OaTest
 {
   //---------------------------------------------------------------------------
   /**
-    @test Component - validSimpleJson: Read, Parse, Extract
+    @test Component - validSimpleJson: Read, Parse, Extract dpType + Instance
    */
-  public int testComponent_ValidSimpleJson_ParseAndExtract_ExtractsAllNodes()
+  public int testComponent_ValidSimpleJson_ParseAndExtract_ExtractsDpTypeAndInstance()
   {
     string filePath = PROJ_PATH + TEST_DATA_PATH + "valid-simple.json";
     string jsonContent;
@@ -52,38 +54,24 @@ class TstComponentParser : OaTest
     rc = extractImportData(parsedData, importData);
     this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte erfolgreich sein");
 
-    // Assertions - valid-simple.json hat 4 Nodes (TestSystem, TestDP001, Value, Status)
-    this.assertEqual(importData.nodeCount, 4, "Sollte 4 Nodes haben");
-    this.assertTrue(importData.typeCount > 0, "Sollte mindestens 1 Type haben");
+    // Assertions - valid-simple.json: TestType mit 2 Elementen, 1 Instance
+    this.assertEqual(importData.dpType.typeName, "TestType", "dpType Name sollte TestType sein");
+    this.assertEqual(dynlen(importData.dpType.elements), 2, "Sollte 2 Elemente haben");
+    this.assertEqual(importData.dpType.elements[1], "Value", "Erstes Element sollte Value sein");
+    this.assertEqual(importData.dpType.elements[2], "Status", "Zweites Element sollte Status sein");
+    this.assertEqual(importData.instanceCount, 1, "Sollte 1 Instance haben");
 
-    // Prüfe dass Root Node existiert (Suche nach Node ohne Parent)
-    bool foundRoot = false;
-    NodeData rootNode;
-
-    for (int i = 1; i <= dynlen(importData.nodes); i++)
-    {
-      NodeData node = importData.nodes[i];
-
-      if (node.parentDp == "")
-      {
-        foundRoot = true;
-        rootNode = node;
-        break;
-      }
-    }
-
-    this.assertTrue(foundRoot, "Sollte Root Node finden");
-    this.assertEqual(rootNode.dpName, "TestSystem", "Root sollte 'TestSystem' sein");
-    this.assertEqual(rootNode.dpType, "DPEL_STRUCT", "Root sollte DPEL_STRUCT sein");
+    InstanceData inst = importData.instances[1];
+    this.assertEqual(inst.name, "TestDP001", "Instance Name sollte TestDP001 sein");
 
     return 0;
   }
 
   //---------------------------------------------------------------------------
   /**
-    @test Component - validNestedDepth3: Deep hierarchy extraction
+    @test Component - validNestedDepth3: Complex type mit vielen Elementen
    */
-  public int testComponent_ValidNestedDepth3_ParseAndExtract_BuildsDeepPaths()
+  public int testComponent_ValidNestedDepth3_ParseAndExtract_ExtractsComplexType()
   {
     string filePath = PROJ_PATH + TEST_DATA_PATH + "valid-nested-depth3.json";
     string jsonContent;
@@ -104,34 +92,38 @@ class TstComponentParser : OaTest
     rc = extractImportData(parsedData, importData);
     this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte erfolgreich sein");
 
-    // Assertions - verschachtelte Hierarchie sollte alle Nodes extrahieren
-    this.assertTrue(importData.nodeCount > 5, "Sollte mehr als 5 Nodes haben (deep hierarchy)");
-    this.assertTrue(importData.typeCount > 0, "Sollte mindestens 1 Type haben");
+    // Assertions - ComplexSensor: 3-level nested structure
+    // General (DPEL_STRUCT)
+    //   General.SerialNumber (DPEL_STRING)
+    //   General.ProductFamily (DPEL_STRING)
+    // Values (DPEL_STRUCT)
+    //   Values.Measurements (DPEL_STRUCT)
+    //     Values.Measurements.Temperature (DPEL_FLOAT)
+    //     Values.Measurements.Pressure (DPEL_FLOAT)
+    //     Values.Measurements.Flow (DPEL_FLOAT)
+    //   Values.Status (DPEL_INT)
+    // = 9 flattened elements total
 
-    // Prüfe, dass verschachtelte Pfade korrekt aufgebaut wurden
-    bool foundDeepNode = false;
+    this.assertEqual(importData.dpType.typeName, "ComplexSensor", "dpType sollte ComplexSensor sein");
+    this.assertEqual(dynlen(importData.dpType.elements), 9, "Sollte 9 flattened elements haben");
+    this.assertEqual(importData.instanceCount, 2, "Sollte 2 Instances haben");
+    this.assertEqual(importData.dpType.createMasterDp, true, "createMasterDp sollte true sein");
+    this.assertEqual(importData.dpType.masterDpName, "_mp_ComplexSensor", "masterDpName sollte auto-generated sein");
 
-    for (int i = 1; i <= dynlen(importData.nodes); i++)
-    {
-      NodeData node = importData.nodes[i];
-
-      if (strpos(node.dpName, ".") > 0) // Hat Parent (enthält '.')
-      {
-        foundDeepNode = true;
-        break;
-      }
-    }
-
-    this.assertTrue(foundDeepNode, "Sollte verschachtelte Nodes mit '.' im Namen haben");
+    // Check first few flattened elements
+    this.assertEqual(importData.dpType.elements[1], "General", "Element 1 sollte General sein");
+    this.assertEqual(importData.dpType.elements[2], "General.SerialNumber", "Element 2 sollte General.SerialNumber sein");
+    this.assertEqual(importData.dpType.elements[4], "Values", "Element 4 sollte Values sein");
+    this.assertEqual(importData.dpType.elements[5], "Values.Measurements", "Element 5 sollte Values.Measurements sein");
 
     return 0;
   }
 
   //---------------------------------------------------------------------------
   /**
-    @test Component - example1SimpleHierarchy: Real-world example
+    @test Component - example1SimpleHierarchy: Motor mit 3 Instances
    */
-  public int testComponent_Example1_ParseAndExtract_ExtractsComplexHierarchy()
+  public int testComponent_Example1_ParseAndExtract_ExtractsMotorType()
   {
     string filePath = PROJ_PATH + "data/import/example1-simple-hierarchy.json";
     string jsonContent;
@@ -152,38 +144,94 @@ class TstComponentParser : OaTest
     rc = extractImportData(parsedData, importData);
     this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte erfolgreich sein");
 
-    // Assertions - example1 ist eine komplexe Hierarchie
-    this.assertTrue(importData.nodeCount > 10, "Sollte mehr als 10 Nodes haben");
-    this.assertTrue(importData.typeCount > 0, "Sollte mehrere Types haben");
+    // Assertions - Motor Type mit 4 Elementen, 3 Instances
+    this.assertEqual(importData.dpType.typeName, "Motor", "dpType sollte Motor sein");
+    this.assertEqual(dynlen(importData.dpType.elements), 4, "Sollte 4 Elemente haben");
+    this.assertEqual(importData.instanceCount, 3, "Sollte 3 Instances haben");
+    this.assertEqual(importData.dpType.createMasterDp, true, "createMasterDp sollte true sein");
+    this.assertEqual(importData.dpType.masterDpName, "_Motor", "masterDpName sollte _Motor sein");
 
-    // Prüfe ROOT Node (suche Node ohne Parent)
-    bool foundRoot = false;
-    NodeData rootNode;
+    // Prüfe Element-Namen
+    this.assertEqual(importData.dpType.elements[1], "Speed", "Erstes Element sollte Speed sein");
+    this.assertEqual(importData.dpType.elements[2], "Status", "Zweites Element sollte Status sein");
+    this.assertEqual(importData.dpType.elements[3], "Running", "Drittes Element sollte Running sein");
+    this.assertEqual(importData.dpType.elements[4], "Temperature", "Viertes Element sollte Temperature sein");
 
-    for (int i = 1; i <= dynlen(importData.nodes); i++)
-    {
-      NodeData node = importData.nodes[i];
+    // Prüfe Instance-Namen
+    InstanceData inst1 = importData.instances[1];
+    InstanceData inst2 = importData.instances[2];
+    InstanceData inst3 = importData.instances[3];
 
-      if (node.parentDp == "")
-      {
-        foundRoot = true;
-        rootNode = node;
-        break;
-      }
-    }
-
-    this.assertTrue(foundRoot, "Sollte Root Node finden");
-    this.assertEqual(rootNode.dpName, "System1", "Root sollte 'System1' sein");
-    this.assertTrue(dynlen(rootNode.children) > 0, "Root sollte Children haben");
+    this.assertEqual(inst1.name, "Motor001", "Erste Instance sollte Motor001 sein");
+    this.assertEqual(inst2.name, "Motor002", "Zweite Instance sollte Motor002 sein");
+    this.assertEqual(inst3.name, "Motor003", "Dritte Instance sollte Motor003 sein");
 
     return 0;
   }
 
   //---------------------------------------------------------------------------
   /**
-    @test Component - validSimpleJson: Type extraction mit elements/types
+    @test Component - example2SimpleMotor: Minimal-Beispiel
    */
-  public int testComponent_ValidSimpleJson_ExtractTypes_FillsElementsAndTypes()
+  public int testComponent_Example2_ParseAndExtract_ExtractsSimpleMotor()
+  {
+    string filePath = PROJ_PATH + "data/import/example2-simple-motor.json";
+    string jsonContent;
+    mapping parsedData;
+    ImportData importData;
+
+    // Phase 1: Read + Parse + Extract
+    int rc = readJSONFile(filePath, jsonContent);
+    this.assertEqual(rc, ERR_SUCCESS, "readJSONFile sollte erfolgreich sein");
+
+    rc = parseJSON(jsonContent, parsedData);
+    this.assertEqual(rc, ERR_SUCCESS, "parseJSON sollte erfolgreich sein");
+
+    rc = extractImportData(parsedData, importData);
+    this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte erfolgreich sein");
+
+    // Assertions - SimpleMotor mit 2 Elementen, 1 Instance
+    this.assertEqual(importData.dpType.typeName, "SimpleMotor", "dpType sollte SimpleMotor sein");
+    this.assertEqual(dynlen(importData.dpType.elements), 2, "Sollte 2 Elemente haben");
+    this.assertEqual(importData.instanceCount, 1, "Sollte 1 Instance haben");
+
+    return 0;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
+    @test Component - example3SensorNoMaster: Type ohne Master-DP
+   */
+  public int testComponent_Example3_ParseAndExtract_NoMasterDp()
+  {
+    string filePath = PROJ_PATH + "data/import/example3-sensor-no-master.json";
+    string jsonContent;
+    mapping parsedData;
+    ImportData importData;
+
+    // Phase 1: Read + Parse + Extract
+    int rc = readJSONFile(filePath, jsonContent);
+    this.assertEqual(rc, ERR_SUCCESS, "readJSONFile sollte erfolgreich sein");
+
+    rc = parseJSON(jsonContent, parsedData);
+    this.assertEqual(rc, ERR_SUCCESS, "parseJSON sollte erfolgreich sein");
+
+    rc = extractImportData(parsedData, importData);
+    this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte erfolgreich sein");
+
+    // Assertions - TempSensor OHNE Master-DP
+    this.assertEqual(importData.dpType.typeName, "TempSensor", "dpType sollte TempSensor sein");
+    this.assertEqual(importData.dpType.createMasterDp, false, "createMasterDp sollte false sein");
+    this.assertEqual(importData.instanceCount, 2, "Sollte 2 Instances haben");
+
+    return 0;
+  }
+
+  //---------------------------------------------------------------------------
+  /**
+    @test Component - Element Types korrekt gemappt (aus echter JSON)
+   */
+  public int testComponent_ValidSimpleJson_ExtractTypes_MapsElementTypesCorrectly()
   {
     string filePath = PROJ_PATH + TEST_DATA_PATH + "valid-simple.json";
     string jsonContent;
@@ -200,83 +248,10 @@ class TstComponentParser : OaTest
     rc = extractImportData(parsedData, importData);
     this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte erfolgreich sein");
 
-    // Prüfe dass Types extrahiert wurden
-    this.assertTrue(importData.typeCount > 0, "Sollte mindestens 1 Type haben");
-
-    // Suche TestSystem Type
-    bool foundTestSystemType = false;
-    DpTypeDefinition testSystemType;
-
-    for (int i = 1; i <= dynlen(importData.dpTypes); i++)
-    {
-      DpTypeDefinition typeDef = importData.dpTypes[i];
-
-      if (typeDef.typeName == "TestSystem")
-      {
-        foundTestSystemType = true;
-        testSystemType = typeDef;
-        break;
-      }
-    }
-
-    this.assertTrue(foundTestSystemType, "Sollte 'TestSystem' Type finden");
-    this.assertTrue(dynlen(testSystemType.elements) > 0, "TestSystem sollte Elements haben");
-    this.assertTrue(dynlen(testSystemType.elementTypes) > 0, "TestSystem sollte ElementTypes haben");
-
-    return 0;
-  }
-
-  //---------------------------------------------------------------------------
-  /**
-    @test Component - example1: Type extraction von Motor001
-   */
-  public int testComponent_Example1_ExtractMotor001Type_HasSpeedStatusRunningTemp()
-  {
-    string filePath = PROJ_PATH + "data/import/example1-simple-hierarchy.json";
-    string jsonContent;
-    mapping parsedData;
-    ImportData importData;
-
-    // Read + Parse + Extract
-    int rc = readJSONFile(filePath, jsonContent);
-    this.assertEqual(rc, ERR_SUCCESS, "readJSONFile sollte erfolgreich sein");
-
-    rc = parseJSON(jsonContent, parsedData);
-    this.assertEqual(rc, ERR_SUCCESS, "parseJSON sollte erfolgreich sein");
-
-    rc = extractImportData(parsedData, importData);
-    this.assertEqual(rc, ERR_SUCCESS, "extractImportData sollte erfolgreich sein");
-
-    // Suche System1.Production.Motors.Motor001 Type
-    bool foundMotorType = false;
-    DpTypeDefinition motorType;
-
-    for (int i = 1; i <= dynlen(importData.dpTypes); i++)
-    {
-      DpTypeDefinition typeDef = importData.dpTypes[i];
-
-      if (strpos(typeDef.typeName, "Motor001") > 0)
-      {
-        foundMotorType = true;
-        motorType = typeDef;
-        break;
-      }
-    }
-
-    this.assertTrue(foundMotorType, "Sollte 'Motor001' Type finden");
-    this.assertEqual(dynlen(motorType.elements), 4, "Motor001 sollte 4 Elements haben");
-
-    // Prüfe Elements: Speed, Status, Running, Temperature
-    this.assertEqual(motorType.elements[1], "Speed", "Erstes Element sollte 'Speed' sein");
-    this.assertEqual(motorType.elements[2], "Status", "Zweites Element sollte 'Status' sein");
-    this.assertEqual(motorType.elements[3], "Running", "Drittes Element sollte 'Running' sein");
-    this.assertEqual(motorType.elements[4], "Temperature", "Viertes Element sollte 'Temperature' sein");
-
-    // Prüfe ElementTypes
-    this.assertEqual(motorType.elementTypes[1], DPEL_FLOAT, "Speed sollte DPEL_FLOAT sein");
-    this.assertEqual(motorType.elementTypes[2], DPEL_INT, "Status sollte DPEL_INT sein");
-    this.assertEqual(motorType.elementTypes[3], DPEL_BOOL, "Running sollte DPEL_BOOL sein");
-    this.assertEqual(motorType.elementTypes[4], DPEL_FLOAT, "Temperature sollte DPEL_FLOAT sein");
+    // Assertions - Element Types sollten korrekt gemappt sein
+    this.assertEqual(dynlen(importData.dpType.elementTypes), 2, "Sollte 2 Element-Types haben");
+    this.assertEqual(importData.dpType.elementTypes[1], DPEL_FLOAT, "Value sollte DPEL_FLOAT sein");
+    this.assertEqual(importData.dpType.elementTypes[2], DPEL_INT, "Status sollte DPEL_INT sein");
 
     return 0;
   }

@@ -1,7 +1,4 @@
 {
   "version": "1.0",
-  "description": "Missing nodes array",
-  "metadata": {
-    "createMasterDp": false
-  }
+  "description": "Invalid: missing dpType field"
 }

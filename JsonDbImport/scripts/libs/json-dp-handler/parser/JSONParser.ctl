@@ -161,21 +161,15 @@ int validateJSONSchema(mapping parsedData)
     return ERR_SCHEMA_VALIDATION;
   }
 
-  // Jedes Element validieren
+  // Jedes Element validieren (recursively)
   for (int i = 1; i <= dynlen(elements); i++)
   {
     mapping element = elements[i];
+    int rc = _validateElementRecursive(element, "dpType.elements[" + i + "]");
 
-    if (!mappingHasKey(element, "name"))
+    if (rc != ERR_SUCCESS)
     {
-      logWarning("Element " + i + " missing 'name' field");
-      return ERR_SCHEMA_VALIDATION;
-    }
-
-    if (!mappingHasKey(element, "type"))
-    {
-      logWarning("Element " + i + " missing 'type' field");
-      return ERR_SCHEMA_VALIDATION;
+      return rc;
     }
   }
 
@@ -206,5 +200,72 @@ int validateJSONSchema(mapping parsedData)
   }
 
   logDebug("Schema validation passed");
+  return ERR_SUCCESS;
+}
+// ----------------------------------------------------------------------------
+/**
+ * @brief Validates a single element recursively (including children)
+ * @param element Element mapping to validate
+ * @param path Context path for error messages
+ * @return ERR_SUCCESS oder ERR_SCHEMA_VALIDATION
+ */
+int _validateElementRecursive(mapping element, string path)
+{
+  // Check required fields: name and type
+  if (!mappingHasKey(element, "name"))
+  {
+    logWarning(path + " missing 'name' field");
+    return ERR_SCHEMA_VALIDATION;
+  }
+
+  if (!mappingHasKey(element, "type"))
+  {
+    logWarning(path + " missing 'type' field");
+    return ERR_SCHEMA_VALIDATION;
+  }
+
+  string elementType = element["type"];
+  bool hasChildren = mappingHasKey(element, "children");
+
+  // VALIDATION RULE: DPEL_STRUCT MUST have children
+  if (elementType == "DPEL_STRUCT")
+  {
+    if (!hasChildren)
+    {
+      logWarning(path + " (" + elementType + ") must have 'children' array");
+      return ERR_SCHEMA_VALIDATION;
+    }
+
+    dyn_mapping children = element["children"];
+
+    if (dynlen(children) == 0)
+    {
+      logWarning(path + " (" + elementType + ") 'children' must not be empty");
+      return ERR_SCHEMA_VALIDATION;
+    }
+
+    // Recursively validate all children
+    for (int i = 1; i <= dynlen(children); i++)
+    {
+      mapping child = children[i];
+      string childPath = path + ".children[" + i + "]";
+      int rc = _validateElementRecursive(child, childPath);
+
+      if (rc != ERR_SUCCESS)
+      {
+        return rc;
+      }
+    }
+  }
+  // VALIDATION RULE: Non-DPEL_STRUCT MUST NOT have children
+  else
+  {
+    if (hasChildren)
+    {
+      logWarning(path + " (" + elementType + ") must not have 'children' (only DPEL_STRUCT can have children)");
+      return ERR_SCHEMA_VALIDATION;
+    }
+  }
+
   return ERR_SUCCESS;
 }

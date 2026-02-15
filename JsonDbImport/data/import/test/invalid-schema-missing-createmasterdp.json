@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "description": "Invalid: missing createMasterDp field",
+  "dpType": {
+    "name": "TestType",
+    "elements": [
+      {
+        "name": "Value",
+        "type": "DPEL_FLOAT"
+      }
+    ]
+  }
+}
