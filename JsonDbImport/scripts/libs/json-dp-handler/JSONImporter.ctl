@@ -78,7 +78,7 @@ int importJSON(string filePath)
     return result;
   }
 
-  //result = validateJSONSchema(parsedData);
+  result = validateJSONSchema(parsedData);
 
   if (result != ERR_SUCCESS)
   {

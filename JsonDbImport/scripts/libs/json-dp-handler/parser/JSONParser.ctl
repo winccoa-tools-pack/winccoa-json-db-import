@@ -90,7 +90,7 @@ int parseJSON(string jsonContent, mapping &parsedData)
  * @param parsedData Geparstes JSON mapping
  * @return ERR_SUCCESS oder ERR_SCHEMA_VALIDATION
  */
-int validateSchema(mapping parsedData)
+int validateJSONSchema(mapping parsedData)
 {
   logDebug("validateSchema");
 

@@ -114,7 +114,7 @@ class TstJsonParser : OaTest
     data["metadata"] = makeMapping("createMasterDp", false);
     data["nodes"] = makeDynMapping();
 
-    int rc = validateSchema(data);
+    int rc = validateJSONSchema(data);
 
     this.assertEqual(rc, 0, "validateSchema sollte 0 zurückgeben");
 
@@ -131,7 +131,7 @@ class TstJsonParser : OaTest
     data["metadata"] = makeMapping("createMasterDp", false);
     data["nodes"] = makeDynMapping();
 
-    int rc = validateSchema(data);
+    int rc = validateJSONSchema(data);
 
     this.assertEqual(rc, ERR_SCHEMA_VALIDATION, "Sollte ERR_SCHEMA_VALIDATION zurückgeben");
 
@@ -148,7 +148,7 @@ class TstJsonParser : OaTest
     data["version"] = "1.0";
     data["metadata"] = makeMapping("createMasterDp", false);
 
-    int rc = validateSchema(data);
+    int rc = validateJSONSchema(data);
 
     this.assertEqual(rc, ERR_SCHEMA_VALIDATION, "Sollte ERR_SCHEMA_VALIDATION zurückgeben");
 
@@ -165,7 +165,7 @@ class TstJsonParser : OaTest
     data["version"] = "1.0";
     data["nodes"] = makeDynMapping();
 
-    int rc = validateSchema(data);
+    int rc = validateJSONSchema(data);
 
     this.assertEqual(rc, ERR_SCHEMA_VALIDATION, "Sollte ERR_SCHEMA_VALIDATION zurückgeben");
 

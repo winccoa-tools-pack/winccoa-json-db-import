@@ -3,6 +3,7 @@
 ## Naming Conventions
 
 - **Funktionen**: camelCase, Verben (`createDpType`, `parseJSON`)
+- **Private Funktionen**: `_camelCase` mit führendem Underscore (`_extractNodesRecursive`)
 - **Variablen**: camelCase, Substantive (`jsonContent`, `nodeCount`)
 - **Konstanten**: UPPER_SNAKE_CASE (`ERR_SUCCESS`, `LOG_LEVEL`)
 - **Parameter**: camelCase, aussagekräftig (`filePath` statt `path`)
