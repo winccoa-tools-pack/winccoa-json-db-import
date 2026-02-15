@@ -98,7 +98,7 @@ int parseJSON(string jsonContent, mapping &parsedData)
  */
 int validateJSONSchema(mapping parsedData)
 {
-  logDebug("validateSchema");
+  logDebug("validateJSONSchema");
 
   // Version prüfen
   if (!mappingHasKey(parsedData, "version"))

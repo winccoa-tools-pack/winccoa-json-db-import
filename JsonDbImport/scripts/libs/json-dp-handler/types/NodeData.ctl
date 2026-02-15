@@ -35,7 +35,7 @@ struct NodeData
   string parentDp;              // Parent-DP (leer = root)
   bool isMaster;                // Ist dies ein Master-DP?
   dyn_string children;          // Child-DP Namen
-  ConfigData configs;           // Konfigurationen (als ConfigData struct)
+  dyn_anytype configs;          // Array mit ConfigData Structs (Tagged Union Pattern)
 };
 
 

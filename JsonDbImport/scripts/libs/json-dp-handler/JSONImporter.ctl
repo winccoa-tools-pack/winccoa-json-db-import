@@ -8,6 +8,7 @@
 #uses "json-dp-handler/utils/Constants"
 #uses "json-dp-handler/utils/Logger"
 #uses "json-dp-handler/parser/JSONParser"
+#uses "json-dp-handler/parser/DataExtractor"
 #uses "json-dp-handler/dptype/TypeCreator"
 #uses "json-dp-handler/instance/DpInstanceCreator"
 #uses "json-dp-handler/config/ConfigManager"
@@ -93,7 +94,7 @@ int importJSON(string filePath)
   // -------------------------------------------------------------------------
   logInfo("Phase 2: Extracting data from JSON", "JSONImporter");
 
-  //result = extractImportData(parsedData, importData);
+  result = extractImportData(parsedData, importData);
 
   if (result != ERR_SUCCESS)
   {

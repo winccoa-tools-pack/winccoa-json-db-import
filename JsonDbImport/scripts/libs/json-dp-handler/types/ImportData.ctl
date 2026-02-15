@@ -17,8 +17,8 @@
 // ----------------------------------------------------------------------------
 struct ImportData
 {
-  anytype nodes;                         // dyn_anytype mit NodeData Structs
-  anytype dpTypes;                       // dyn_anytype mit DpTypeDefinition Structs
+  dyn_anytype nodes;                     // Array mit NodeData Structs
+  dyn_anytype dpTypes;                   // Array mit DpTypeDefinition Structs
   int nodeCount;                         // Anzahl Nodes
   int typeCount;                         // Anzahl dpTypes
 };
