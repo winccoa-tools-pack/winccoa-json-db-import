@@ -5,22 +5,24 @@
 // Beschreibung: Definiert Strukturen für den Import-Prozess
 // ============================================================================
 
-#uses "json-dp-handler/types/NodeData"
+#uses "json-dp-handler/types/InstanceData"
 #uses "json-dp-handler/types/DpTypeDefinition"
 
 // ----------------------------------------------------------------------------
 // ImportData - Alle extrahierten Daten aus JSON
 // ----------------------------------------------------------------------------
-// Hinweis: CTL unterstützt keine dyn_StructName, daher anytype verwenden
-// nodes und dpTypes sind dyn_anytype Arrays die NodeData/DpTypeDefinition
-// Structs enthalten
+// Beschreibung:
+//   Neue Schema-Struktur: 1 JSON = 1 dpType + N Instanzen
+//   - dpType: Definition der Struktur (Name, Elemente, Master-DP)
+//   - instances: Array von Instanzen (konkrete Datenpunkte)
+//
+// Hinweis: CTL unterstützt keine dyn_StructName, daher anytype für instances
 // ----------------------------------------------------------------------------
 struct ImportData
 {
-  dyn_anytype nodes;                     // Array mit NodeData Structs
-  dyn_anytype dpTypes;                   // Array mit DpTypeDefinition Structs
-  int nodeCount;                         // Anzahl Nodes
-  int typeCount;                         // Anzahl dpTypes
+  DpTypeDefinition dpType;              // Der dpType (Struktur-Definition)
+  dyn_anytype instances;                // Array mit InstanceData Structs
+  int instanceCount;                    // Anzahl Instanzen
 };
 
 // ----------------------------------------------------------------------------

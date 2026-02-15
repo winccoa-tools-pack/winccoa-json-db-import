@@ -1,14 +1,15 @@
 // ============================================================================
-// DataExtractor.ctl - Extrahiert typsichere Strukturen aus geparsten JSON
+// DataExtractor.ctl - Data Extraction Layer
 // ============================================================================
-// Layer: Parser Layer
-// Beschreibung: Konvertiert dynamische JSON mappings in typsichere CTL Structs
+// Layer: Parser Layer (Data Extraction)
+// Beschreibung: Extrahiert typsichere Strukturen aus JSON mapping
+//               Konvertiert JSON → ImportData/DpTypeDefinition/InstanceData
 // ============================================================================
 
 #uses "json-dp-handler/utils/Constants"
 #uses "json-dp-handler/utils/Logger"
 #uses "json-dp-handler/types/ImportData"
-#uses "json-dp-handler/types/NodeData"
+#uses "json-dp-handler/types/InstanceData"
 #uses "json-dp-handler/types/DpTypeDefinition"
 
 // ============================================================================
@@ -16,66 +17,67 @@
 // ============================================================================
 
 // ----------------------------------------------------------------------------
-// extractImportData - Extrahiert alle Daten aus geparsten JSON
+// extractImportData - Extrahiert alle Daten aus JSON mapping
 // ----------------------------------------------------------------------------
 // Parameter:
-//   parsedData: Geparste JSON-Daten (mapping)
-//   &importData: Output - Extrahierte Import-Daten (ImportData struct)
+//   parsedData: Validiertes JSON mapping (nach parseJSON und validateJSONSchema)
+//   &importData: Output - ImportData struct mit dpType + instances
 // Return:
 //   int: ERR_SUCCESS oder Error-Code
 // ----------------------------------------------------------------------------
 int extractImportData(mapping parsedData, ImportData &importData)
 {
-  dyn_anytype nodesArray;
-  dyn_anytype typesArray;
-  mapping uniqueTypes; // typeName → jsonNode mapping
+  logInfo("Extracting import data from JSON", "DataExtractor");
 
-  logInfo("Extracting import data from parsed JSON", "DataExtractor");
-
-  // Nodes aus JSON extrahieren
-  if (!mappingHasKey(parsedData, "nodes"))
+  // dpType extrahieren
+  if (!mappingHasKey(parsedData, "dpType"))
   {
-    logWarning("No 'nodes' key in parsed data", "DataExtractor");
+    logWarning("Missing 'dpType' in JSON", "DataExtractor");
     return ERR_SCHEMA_VALIDATION;
   }
 
-  dyn_mapping jsonNodes = parsedData["nodes"];
+  mapping dpTypeMapping = parsedData["dpType"];
+  DpTypeDefinition typeDef;
 
-  // Nodes rekursiv verarbeiten und in NodeData structs konvertieren
-  for (int i = 1; i <= dynlen(jsonNodes); i++)
+  int rc = _buildTypeDefinition(dpTypeMapping, typeDef);
+
+  if (rc != ERR_SUCCESS)
   {
-    _extractNodeRecursive(jsonNodes[i], "", nodesArray, uniqueTypes);
+    logWarning("Failed to build dpType definition", "DataExtractor");
+    return rc;
   }
 
-  // dpTypes aus uniqueTypes mapping erstellen
-  dyn_string typeNames = mappingKeys(uniqueTypes);
+  importData.dpType = typeDef;
 
-  for (int i = 1; i <= dynlen(typeNames); i++)
+  // Instances extrahieren (optional)
+  importData.instances = makeDynAnytype();
+  importData.instanceCount = 0;
+
+  if (mappingHasKey(parsedData, "instances"))
   {
-    string typeName = typeNames[i];
-    mapping jsonNode = uniqueTypes[typeName]; // JSON node für diesen Type
+    dyn_mapping instancesArray = parsedData["instances"];
 
-    DpTypeDefinition typeDef;
-    int rc = _buildTypeDefinition(jsonNode, typeName, typeDef);
+    for (int i = 1; i <= dynlen(instancesArray); i++)
+    {
+      mapping instanceMapping = instancesArray[i];
+      InstanceData instance;
 
-    if (rc == ERR_SUCCESS)
-    {
-      dynAppend(typesArray, typeDef);
-    }
-    else
-    {
-      logWarning("Failed to build type definition for: " + typeName, "DataExtractor");
+      rc = _buildInstanceData(instanceMapping, instance);
+
+      if (rc == ERR_SUCCESS)
+      {
+        dynAppend(importData.instances, instance);
+        importData.instanceCount++;
+      }
+      else
+      {
+        logWarning("Failed to build instance " + i, "DataExtractor");
+      }
     }
   }
 
-  // ImportData struct füllen
-  importData.nodes = nodesArray;
-  importData.dpTypes = typesArray;
-  importData.nodeCount = dynlen(nodesArray);
-  importData.typeCount = dynlen(typesArray);
-
-  logInfo("Extracted " + importData.nodeCount + " nodes, " +
-          importData.typeCount + " unique types", "DataExtractor");
+  logInfo("Extracted dpType '" + typeDef.typeName + "' with " +
+          importData.instanceCount + " instances", "DataExtractor");
 
   return ERR_SUCCESS;
 }
@@ -85,127 +87,138 @@ int extractImportData(mapping parsedData, ImportData &importData)
 // ============================================================================
 
 // ----------------------------------------------------------------------------
-// _extractNodeRecursive - Rekursive Helper-Funktion für Node-Extraktion
+// _buildTypeDefinition - Baut DpTypeDefinition aus JSON dpType mapping
 // ----------------------------------------------------------------------------
 // Parameter:
-//   jsonNode: JSON node mapping
-//   parentPath: Pfad des Parent-Nodes
-//   &nodesArray: Output - Array von NodeData structs
-//   &uniqueTypes: Output - Mapping von dpType Namen (für Deduplizierung)
-// ----------------------------------------------------------------------------
-void _extractNodeRecursive(mapping jsonNode, string parentPath, dyn_anytype &nodesArray, mapping &uniqueTypes)
-{
-  NodeData node;
-  string nodeName;
-  string nodeType;
-  string fullPath;
-
-  // Name und Type extrahieren
-  if (!mappingHasKey(jsonNode, "name"))
-  {
-    logWarning("Node missing 'name' field", "DataExtractor");
-    return;
-  }
-
-  nodeName = jsonNode["name"];
-  fullPath = (parentPath == "") ? nodeName : (parentPath + "." + nodeName);
-
-  // nodeType extrahieren
-  if (mappingHasKey(jsonNode, "nodeType"))
-  {
-    nodeType = jsonNode["nodeType"];
-  }
-  else
-  {
-    nodeType = "DPEL_STRUCT"; // Default
-  }
-
-  // NodeData struct füllen
-  node.dpName = fullPath;
-  node.dpType = nodeType;
-  node.parentDp = parentPath;
-  node.isMaster = false; // TODO: Aus metadata lesen
-
-  // Unique Types sammeln (speichere jsonNode für Type-Struktur-Extraktion)
-  if (nodeType == "DPEL_STRUCT")
-  {
-    uniqueTypes[fullPath] = jsonNode; // Speichere komplettes JSON node
-  }
-
-  // Children verarbeiten
-  if (mappingHasKey(jsonNode, "children"))
-  {
-    dyn_mapping children = jsonNode["children"];
-    dyn_string childNames;
-
-    for (int i = 1; i <= dynlen(children); i++)
-    {
-      dynAppend(childNames, children[i]["name"]);
-      _extractNodeRecursive(children[i], fullPath, nodesArray, uniqueTypes);
-    }
-
-    node.children = childNames;
-  }
-
-  // Configs verarbeiten (vorerst leer, später aus JSON configs extrahieren)
-  node.configs = makeDynAnytype(); // Leeres Array für ConfigData Structs
-
-  // Node zu Array hinzufügen
-  dynAppend(nodesArray, node);
-}
-
-// ----------------------------------------------------------------------------
-// _buildTypeDefinition - Baut DpTypeDefinition aus JSON node
-// ----------------------------------------------------------------------------
-// Parameter:
-//   jsonNode: JSON node mapping (DPEL_STRUCT mit children)
-//   typeName: Name des dpTypes (fullPath)
+//   dpTypeMapping: JSON dpType object
 //   &typeDef: Output - DpTypeDefinition struct
 // Return:
 //   int: ERR_SUCCESS oder Error-Code
 // ----------------------------------------------------------------------------
-int _buildTypeDefinition(mapping jsonNode, string typeName, DpTypeDefinition &typeDef)
+int _buildTypeDefinition(mapping dpTypeMapping, DpTypeDefinition &typeDef)
 {
-  logDebug("Building type definition for: " + typeName, "DataExtractor");
+  // Name extrahieren (REQUIRED)
+  if (!mappingHasKey(dpTypeMapping, "name"))
+  {
+    logWarning("Missing 'name' in dpType", "DataExtractor");
+    return ERR_SCHEMA_VALIDATION;
+  }
 
-  typeDef.typeName = typeName;
-  typeDef.createMasterDp = false; // TODO: Aus metadata lesen
-  typeDef.masterDpName = "";
+  typeDef.typeName = dpTypeMapping["name"];
+
+  // Description extrahieren (OPTIONAL)
+  if (mappingHasKey(dpTypeMapping, "description"))
+  {
+    typeDef.description = dpTypeMapping["description"];
+  }
+  else
+  {
+    typeDef.description = "";
+  }
+
+  // createMasterDp extrahieren (REQUIRED)
+  if (!mappingHasKey(dpTypeMapping, "createMasterDp"))
+  {
+    logWarning("Missing 'createMasterDp' in dpType", "DataExtractor");
+    return ERR_SCHEMA_VALIDATION;
+  }
+
+  typeDef.createMasterDp = dpTypeMapping["createMasterDp"];
+
+  // masterDpName extrahieren (OPTIONAL)
+  if (mappingHasKey(dpTypeMapping, "masterDpName"))
+  {
+    typeDef.masterDpName = dpTypeMapping["masterDpName"];
+  }
+  else
+  {
+    typeDef.masterDpName = "";
+  }
+
+  // Elements extrahieren (REQUIRED)
+  if (!mappingHasKey(dpTypeMapping, "elements"))
+  {
+    logWarning("Missing 'elements' in dpType", "DataExtractor");
+    return ERR_SCHEMA_VALIDATION;
+  }
+
+  dyn_mapping elements = dpTypeMapping["elements"];
+
   typeDef.elements = makeDynString();
   typeDef.elementTypes = makeDynInt();
 
-  // Wenn keine children, ist es ein leerer Type
-  if (!mappingHasKey(jsonNode, "children"))
+  for (int i = 1; i <= dynlen(elements); i++)
   {
-    logDebug("Type has no children: " + typeName, "DataExtractor");
-    return ERR_SUCCESS;
-  }
+    mapping element = elements[i];
 
-  dyn_mapping children = jsonNode["children"];
-
-  // Elements und Types aus children extrahieren
-  for (int i = 1; i <= dynlen(children); i++)
-  {
-    mapping child = children[i];
-
-    if (!mappingHasKey(child, "name") || !mappingHasKey(child, "nodeType"))
+    if (!mappingHasKey(element, "name") || !mappingHasKey(element, "type"))
     {
-      logWarning("Child missing 'name' or 'nodeType' in type: " + typeName, "DataExtractor");
+      logWarning("Element " + i + " missing name or type", "DataExtractor");
       continue;
     }
 
-    string childName = child["name"];
-    string childNodeType = child["nodeType"];
+    string elementName = element["name"];
+    string elementTypeStr = element["type"];
+    int elementType = _mapNodeTypeToElementType(elementTypeStr);
 
-    // Element zur Definition hinzufügen
-    dynAppend(typeDef.elements, childName);
+    if (elementType == 0)
+    {
+      logWarning("Unknown element type: " + elementTypeStr, "DataExtractor");
+      continue;
+    }
 
-    // NodeType String → dpElementType int konvertieren
-    int elementType = _mapNodeTypeToElementType(childNodeType);
+    dynAppend(typeDef.elements, elementName);
     dynAppend(typeDef.elementTypes, elementType);
   }
 
-  logDebug("Built type '" + typeName + "' with " + dynlen(typeDef.elements) + " elements", "DataExtractor");
+  logDebug("Built dpType: " + typeDef.typeName + " with " +
+           dynlen(typeDef.elements) + " elements", "DataExtractor");
+
+  return ERR_SUCCESS;
+}
+
+// ----------------------------------------------------------------------------
+// _buildInstanceData - Baut InstanceData aus JSON instance mapping
+// ----------------------------------------------------------------------------
+// Parameter:
+//   instanceMapping: JSON instance object
+//   &instance: Output - InstanceData struct
+// Return:
+//   int: ERR_SUCCESS oder Error-Code
+// ----------------------------------------------------------------------------
+int _buildInstanceData(mapping instanceMapping, InstanceData &instance)
+{
+  // Name extrahieren (REQUIRED)
+  if (!mappingHasKey(instanceMapping, "name"))
+  {
+    logWarning("Missing 'name' in instance", "DataExtractor");
+    return ERR_SCHEMA_VALIDATION;
+  }
+
+  instance.name = instanceMapping["name"];
+
+  // Description extrahieren (OPTIONAL)
+  if (mappingHasKey(instanceMapping, "description"))
+  {
+    instance.description = instanceMapping["description"];
+  }
+  else
+  {
+    instance.description = "";
+  }
+
+  // Configs extrahieren (OPTIONAL)
+  if (mappingHasKey(instanceMapping, "configs"))
+  {
+    instance.configs = instanceMapping["configs"];
+  }
+  else
+  {
+    instance.configs.clear();
+  }
+
+  logDebug("Built instance: " + instance.name, "DataExtractor");
+
   return ERR_SUCCESS;
 }
 
@@ -215,7 +228,7 @@ int _buildTypeDefinition(mapping jsonNode, string typeName, DpTypeDefinition &ty
 // Parameter:
 //   nodeType: nodeType String (z.B. "DPEL_INT", "DPEL_FLOAT")
 // Return:
-//   int: dpElementType constant oder DPEL_STRUCT als Default
+//   int: dpElementType constant oder 0 bei unbekanntem Type
 // ----------------------------------------------------------------------------
 int _mapNodeTypeToElementType(string nodeType)
 {
@@ -252,6 +265,6 @@ int _mapNodeTypeToElementType(string nodeType)
 
   if (nodeType == "DPEL_DYN_STRING")  return DPEL_DYN_STRING;
 
-  logWarning("Unknown nodeType: " + nodeType + ", using DPEL_STRUCT", "DataExtractor");
-  return DPEL_STRUCT;
+  logWarning("Unknown nodeType: " + nodeType, "DataExtractor");
+  return 0;
 }

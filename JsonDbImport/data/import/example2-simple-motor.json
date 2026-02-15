@@ -1,0 +1,49 @@
+{
+  "version": "1.0",
+  "description": "Simple motor type - minimal example for testing",
+  
+  "dpType": {
+    "name": "SimpleMotor",
+    "createMasterDp": true,
+    "masterDpName": "_SimpleMotor",
+    
+    "elements": [
+      {
+        "name": "Speed",
+        "type": "DPEL_FLOAT",
+        "defaultConfigs": {
+          "_original": {
+            "_value": 0.0
+          }
+        }
+      },
+      {
+        "name": "Running",
+        "type": "DPEL_BOOL",
+        "defaultConfigs": {
+          "_original": {
+            "_value": false
+          }
+        }
+      }
+    ]
+  },
+  
+  "instances": [
+    {
+      "name": "M001",
+      "configs": {
+        "Speed": {
+          "_original": {
+            "_value": 1500.0
+          }
+        },
+        "Running": {
+          "_original": {
+            "_value": true
+          }
+        }
+      }
+    }
+  ]
+}

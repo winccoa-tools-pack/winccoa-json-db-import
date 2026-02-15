@@ -107,115 +107,104 @@ int validateJSONSchema(mapping parsedData)
     return ERR_SCHEMA_VALIDATION;
   }
 
-  // Metadata prüfen
-  if (!mappingHasKey(parsedData, "metadata"))
+  // dpType prüfen (REQUIRED)
+  if (!mappingHasKey(parsedData, "dpType"))
   {
-    logWarning("Missing 'metadata' field");
+    logWarning("Missing 'dpType' field");
     return ERR_SCHEMA_VALIDATION;
   }
 
-  // Nodes prüfen
-  if (!mappingHasKey(parsedData, "nodes"))
+  mapping dpType = parsedData["dpType"];
+
+  // dpType.name prüfen
+  if (!mappingHasKey(dpType, "name"))
   {
-    logWarning("Missing 'nodes' field");
+    logWarning("Missing 'dpType.name' field");
     return ERR_SCHEMA_VALIDATION;
   }
 
-  // nodes kann dyn_mapping oder dyn_anytype sein (nach jsonDecode)
-  anytype nodesValue = parsedData["nodes"];
+  string typeName = dpType["name"];
 
-  if (!isDynVar(nodesValue))
+  if (typeName == "")
   {
-    logWarning("'nodes' is not a dynamic array");
+    logWarning("'dpType.name' cannot be empty");
     return ERR_SCHEMA_VALIDATION;
+  }
+
+  // dpType.createMasterDp prüfen
+  if (!mappingHasKey(dpType, "createMasterDp"))
+  {
+    logWarning("Missing 'dpType.createMasterDp' field");
+    return ERR_SCHEMA_VALIDATION;
+  }
+
+  // dpType.elements prüfen
+  if (!mappingHasKey(dpType, "elements"))
+  {
+    logWarning("Missing 'dpType.elements' field");
+    return ERR_SCHEMA_VALIDATION;
+  }
+
+  anytype elementsValue = dpType["elements"];
+
+  if (!isDynVar(elementsValue))
+  {
+    logWarning("'dpType.elements' is not a dynamic array");
+    return ERR_SCHEMA_VALIDATION;
+  }
+
+  dyn_mapping elements = dpType["elements"];
+
+  if (dynlen(elements) == 0)
+  {
+    logWarning("'dpType.elements' must contain at least one element");
+    return ERR_SCHEMA_VALIDATION;
+  }
+
+  // Jedes Element validieren
+  for (int i = 1; i <= dynlen(elements); i++)
+  {
+    mapping element = elements[i];
+
+    if (!mappingHasKey(element, "name"))
+    {
+      logWarning("Element " + i + " missing 'name' field");
+      return ERR_SCHEMA_VALIDATION;
+    }
+
+    if (!mappingHasKey(element, "type"))
+    {
+      logWarning("Element " + i + " missing 'type' field");
+      return ERR_SCHEMA_VALIDATION;
+    }
+  }
+
+  // instances prüfen (OPTIONAL)
+  if (mappingHasKey(parsedData, "instances"))
+  {
+    anytype instancesValue = parsedData["instances"];
+
+    if (!isDynVar(instancesValue))
+    {
+      logWarning("'instances' is not a dynamic array");
+      return ERR_SCHEMA_VALIDATION;
+    }
+
+    dyn_mapping instances = parsedData["instances"];
+
+    // Jede Instance validieren
+    for (int i = 1; i <= dynlen(instances); i++)
+    {
+      mapping instance = instances[i];
+
+      if (!mappingHasKey(instance, "name"))
+      {
+        logWarning("Instance " + i + " missing 'name' field");
+        return ERR_SCHEMA_VALIDATION;
+      }
+    }
   }
 
   logDebug("Schema validation passed");
   return ERR_SUCCESS;
 }
-
-// ----------------------------------------------------------------------------
-/**
- * @brief Extrahiert Nodes rekursiv aus JSON
- * @param parsedData Vollständiges JSON mapping
- * @param nodes Output - Liste aller Nodes (flach)
- * @param parentPath Rekursiver Pfad (für interne Nutzung)
- * @return Anzahl extrahierter Nodes
- */
-int extractNodes(mapping parsedData, dyn_mapping &nodes, string parentPath = "")
-{
-  logDebug("extractNodes", "parentPath:", parentPath);
-
-  nodes.clear();
-
-  if (!mappingHasKey(parsedData, "nodes"))
-  {
-    return 0;
-  }
-
-  dyn_mapping rootNodes = parsedData["nodes"];
-
-  for (int i = 1; i <= dynlen(rootNodes); i++)
-  {
-    mapping node = rootNodes[i];
-    _extractNodesRecursive(node, nodes, parentPath);
-  }
-
-  logDebug("Extracted nodes:", dynlen(nodes));
-  return dynlen(nodes);
-}
-
-// ----------------------------------------------------------------------------
-/**
- * @brief Rekursive Helper-Funktion für extractNodes
- * @param node Aktueller Node
- * @param nodes Output - Liste aller Nodes
- * @param parentPath Pfad des Parent-Nodes
- */
-void _extractNodesRecursive(mapping node, dyn_mapping &nodes, string parentPath = "")
-{
-  if (!mappingHasKey(node, "name") || !mappingHasKey(node, "nodeType"))
-  {
-    logWarning("Node missing 'name' or 'nodeType'");
-    return;
-  }
-
-  string nodeName = node["name"];
-  string fullPath = (parentPath == "") ? nodeName : (parentPath + "." + nodeName);
-
-  // Node zu Liste hinzufügen
-  mapping nodeWithPath = node;
-  nodeWithPath["_fullPath"] = fullPath;
-  dynAppend(nodes, nodeWithPath);
-
-  // Rekursiv children verarbeiten
-  if (mappingHasKey(node, "children") && isA(node["children"], DYN_MAPPING_VAR))
-  {
-    dyn_mapping children = node["children"];
-
-    for (int i = 1; i <= dynlen(children); i++)
-    {
-      _extractNodesRecursive(children[i], nodes, fullPath);
-    }
-  }
-}
-
-// ----------------------------------------------------------------------------
-/**
- * @brief Extrahiert dpType-Definitionen aus Nodes
- * @param nodes Liste aller Nodes
- * @param dpTypes Output - Mapping von Type-Name -> Type-Definition
- * @return Anzahl gefundener Types
- */
-int extractDpTypeDefinitions(dyn_mapping nodes, mapping &dpTypes)
-{
-  logDebug("extractDpTypeDefinitions", dynlen(nodes), "nodes");
-
-  dpTypes.clear();
-
-  // TODO: Implementierung wenn Master-DP Logik benötigt wird
-  // Für jetzt: Jede DPEL_STRUCT Node definiert eigenen dpType
-
-  return mappinglen(dpTypes);
-}
-

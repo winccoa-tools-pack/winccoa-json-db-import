@@ -1,0 +1,60 @@
+{
+  "version": "1.0",
+  "description": "Temperature sensor type without master DP",
+  
+  "dpType": {
+    "name": "TempSensor",
+    "description": "Simple temperature sensor",
+    "createMasterDp": false,
+    
+    "elements": [
+      {
+        "name": "Value",
+        "type": "DPEL_FLOAT"
+      },
+      {
+        "name": "Quality",
+        "type": "DPEL_INT"
+      },
+      {
+        "name": "Timestamp",
+        "type": "DPEL_STRING"
+      }
+    ]
+  },
+  
+  "instances": [
+    {
+      "name": "Sensor001",
+      "description": "Room 1 temperature sensor",
+      "configs": {
+        "Value": {
+          "_original": {
+            "_value": 22.5
+          }
+        },
+        "Quality": {
+          "_original": {
+            "_value": 192
+          }
+        }
+      }
+    },
+    {
+      "name": "Sensor002",
+      "description": "Room 2 temperature sensor",
+      "configs": {
+        "Value": {
+          "_original": {
+            "_value": 21.8
+          }
+        },
+        "Quality": {
+          "_original": {
+            "_value": 192
+          }
+        }
+      }
+    }
+  ]
+}
