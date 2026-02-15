@@ -25,7 +25,7 @@ void main()
   string jsonFile;
   int result;
 
-  jsonFile = "data/import/example1-simple-hierarchy.json";
+  jsonFile = "data/import/example4-switchgear-complex.json";
 
   logInfo("Starting JSON import from: " + jsonFile, "JSONImporter");
 
@@ -128,30 +128,45 @@ int importJSON(string filePath)
   }
 
   // -------------------------------------------------------------------------
-  // Phase 4: Master DPs erstellen
+  // Phase 4: Master DP erstellen (falls gewünscht)
   // -------------------------------------------------------------------------
-  logInfo("Phase 4: Creating Master DPs", "JSONImporter");
-
-  //result = createAllMasterDps(importData.dpTypes);
-
-  if (result != ERR_SUCCESS)
+  if (importData.dpType.createMasterDp)
   {
-    logWarning("Failed to create Master DPs", "JSONImporter");
-    return result;
+    logInfo("Phase 4: Creating Master DP for '" + importData.dpType.typeName + "'", "JSONImporter");
+
+    result = createMasterDatapoint(importData.dpType.typeName);
+
+    if (result != ERR_SUCCESS && result != ERR_DP_EXISTS)
+    {
+      logWarning("Failed to create Master DP for '" + importData.dpType.typeName + "'", "JSONImporter");
+      return result;
+    }
+
+    if (result == ERR_DP_EXISTS)
+    {
+      logWarning("Master DP '" + importData.dpType.masterDpName + "' already exists", "JSONImporter");
+    }
+    else
+    {
+      logInfo("Master DP '" + importData.dpType.masterDpName + "' created successfully", "JSONImporter");
+    }
+  }
+  else
+  {
+    logInfo("Phase 4: Skipping Master DP creation (createMasterDp = false)", "JSONImporter");
   }
 
   // -------------------------------------------------------------------------
-  // Phase 5: Node-Hierarchie erstellen
+  // Phase 5: Instances erstellen
   // -------------------------------------------------------------------------
-  logInfo("Phase 5: Creating node hierarchy", "JSONImporter");
+  logInfo("Phase 5: Creating " + importData.instanceCount + " instances", "JSONImporter");
 
-  //result = createNodeHierarchy(importData.nodes);
-
-  if (result != ERR_SUCCESS)
-  {
-    logWarning("Failed to create node hierarchy", "JSONImporter");
-    return result;
-  }
+  // TODO: Implement instance creation
+  // for (int i = 1; i <= importData.instanceCount; i++)
+  // {
+  //   InstanceData instance = importData.instances[i];
+  //   result = createInstance(importData.dpType.typeName, instance);
+  // }
 
   // -------------------------------------------------------------------------
   // Phase 6: Abschluss

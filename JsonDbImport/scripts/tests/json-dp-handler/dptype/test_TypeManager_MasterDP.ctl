@@ -5,6 +5,7 @@
 // ============================================================================
 
 #uses "json-dp-handler/dptype/TypeCreator"
+#uses "json-dp-handler/types/DpTypeDefinition"
 #uses "json-dp-handler/utils/Constants"
 #uses "classes/oaTest/OaTest"
 
@@ -244,6 +245,97 @@ class TstTypeManagerMasterDP : OaTest
     // Act & Assert
     this.assertTrue(checkTypeExists("TestMasterDP"), "Type should exist");
     this.assertFalse(checkTypeExists("NonExistentType"), "Type should not exist");
+
+    return 0;
+  }
+
+  // --------------------------------------------------------------------------
+  // Test: Master DP mit hierarchischer Struktur (neues Schema)
+  // --------------------------------------------------------------------------
+  public int testCreateMasterDatapoint_HierarchicalStructure()
+  {
+    // Arrange: DpTypeDefinition mit hierarchischer Struktur erstellen
+    DpTypeDefinition typeDef;
+    typeDef.typeName = "TestMasterDP";
+    typeDef.createMasterDp = true;
+    typeDef.masterDpName = "_mp_TestMasterDP";
+    typeDef.description = "";
+
+    // Hierarchische Elemente: General.ProductFamily, General.Type, Status
+    typeDef.elements = makeDynString(
+                         "General",
+                         "General.ProductFamily",
+                         "General.Type",
+                         "Status"
+                       );
+
+    typeDef.elementTypes = makeDynInt(
+                             DPEL_STRUCT,
+                             DPEL_STRING,
+                             DPEL_STRING,
+                             DPEL_INT
+                           );
+
+    // Act: Type erstellen
+    int rc = createDpTypeFromDefinition(typeDef);
+    this.assertEqual(rc, ERR_SUCCESS, "createDpTypeFromDefinition should succeed");
+
+    // Act: Master DP erstellen
+    rc = createMasterDatapoint("TestMasterDP");
+
+    // Assert
+    this.assertEqual(rc, ERR_SUCCESS, "createMasterDatapoint should return ERR_SUCCESS");
+    this.assertTrue(dpExists("_mp_TestMasterDP"), "Master datapoint should exist");
+    this.assertTrue(dpExists("_mp_TestMasterDP.General"), "General struct should exist");
+    this.assertTrue(dpExists("_mp_TestMasterDP.General.ProductFamily"), "General.ProductFamily should exist");
+    this.assertTrue(dpExists("_mp_TestMasterDP.General.Type"), "General.Type should exist");
+    this.assertTrue(dpExists("_mp_TestMasterDP.Status"), "Status should exist");
+
+    return 0;
+  }
+
+  // --------------------------------------------------------------------------
+  // Test: Master DP mit 3-Level Hierarchie (wie example4)
+  // --------------------------------------------------------------------------
+  public int testCreateMasterDatapoint_ThreeLevelHierarchy()
+  {
+    // Arrange: DpTypeDefinition mit 3-Level Hierarchie
+    DpTypeDefinition typeDef;
+    typeDef.typeName = "TestMasterDP";
+    typeDef.createMasterDp = true;
+    typeDef.masterDpName = "_mp_TestMasterDP";
+    typeDef.description = "";
+
+    // 3-Level: ValueMappings.Voltage.L1, ValueMappings.Voltage.L2, etc.
+    typeDef.elements = makeDynString(
+                         "ValueMappings",
+                         "ValueMappings.Voltage",
+                         "ValueMappings.Voltage.L1",
+                         "ValueMappings.Voltage.L2",
+                         "ValueMappings.Voltage.L3"
+                       );
+
+    typeDef.elementTypes = makeDynInt(
+                             DPEL_STRUCT,
+                             DPEL_STRUCT,
+                             DPEL_FLOAT,
+                             DPEL_FLOAT,
+                             DPEL_FLOAT
+                           );
+
+    // Act: Type und Master DP erstellen
+    int rc = createDpTypeFromDefinition(typeDef);
+    this.assertEqual(rc, ERR_SUCCESS, "createDpTypeFromDefinition should succeed");
+
+    rc = createMasterDatapoint("TestMasterDP");
+
+    // Assert
+    this.assertEqual(rc, ERR_SUCCESS, "createMasterDatapoint should return ERR_SUCCESS");
+    this.assertTrue(dpExists("_mp_TestMasterDP.ValueMappings"), "ValueMappings should exist");
+    this.assertTrue(dpExists("_mp_TestMasterDP.ValueMappings.Voltage"), "ValueMappings.Voltage should exist");
+    this.assertTrue(dpExists("_mp_TestMasterDP.ValueMappings.Voltage.L1"), "ValueMappings.Voltage.L1 should exist");
+    this.assertTrue(dpExists("_mp_TestMasterDP.ValueMappings.Voltage.L2"), "ValueMappings.Voltage.L2 should exist");
+    this.assertTrue(dpExists("_mp_TestMasterDP.ValueMappings.Voltage.L3"), "ValueMappings.Voltage.L3 should exist");
 
     return 0;
   }
