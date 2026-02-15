@@ -59,24 +59,30 @@ int readJSONFile(string filePath, string &jsonContent)
  */
 int parseJSON(string jsonContent, mapping &parsedData)
 {
+  dyn_errClass err;
+
   logDebug("parseJSON", "length:", jsonContent.length());
 
   parsedData.clear();
 
+  // Clear previous errors
+  getLastError();
+
   parsedData = jsonDecode(jsonContent);
 
-  if (isNull(parsedData))
-  {
-    logWarning("JSON decode failed");
-    return ERR_INVALID_JSON;
-  }
-
-  dyn_errClass err = getLastError();
+  // Error-Check ZUERST - jsonDecode setzt getLastError() bei Fehler
+  err = getLastError();
 
   if (dynlen(err) > 0)
   {
-    // Fehlerbehandlung
-    logWarning("Fehler beim Dekodieren des JSON: " + err);
+    logWarning("JSON decode failed: " + err);
+    return ERR_INVALID_JSON;
+  }
+
+  // Null-Check als Fallback
+  if (isNull(parsedData))
+  {
+    logWarning("JSON decode returned null");
     return ERR_INVALID_JSON;
   }
 

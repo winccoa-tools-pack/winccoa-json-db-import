@@ -11,6 +11,7 @@
 // Libraries used (#uses)
 //#uses "$origLibRelPathWithoutExtension" // tested object
 #uses "json-dp-handler/parser/JSONParser"
+#uses "json-dp-handler/utils/Constants"
 #uses "classes/oaTest/OaTest"
 
 //-----------------------------------------------------------------------------
@@ -85,7 +86,7 @@ class TstJsonParser : OaTest
   /**
     @test parseJSON - Ungültiges JSON (Syntax Error)
    */
-  public int testParseJSON_InvalidSyntax() //TODO: Wie funktioniert das badcase handling bei jsonDecode..
+  public int testParseJSON_InvalidSyntax()
   {
     string jsonContent;
     string filePath = PROJ_PATH + TEST_DATA_PATH + "invalid-syntax.json";
