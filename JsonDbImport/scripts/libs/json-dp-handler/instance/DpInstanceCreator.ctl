@@ -1,15 +1,15 @@
 // ============================================================================
-// DatapointManager.ctl - Datenpunkt Management
+// DpInstanceCreator.ctl - Datenpunkt-Instanz Erstellung
 // ============================================================================
 // Layer: Business Logic Layer
-// Beschreibung: Verwaltung von Datenpunkten und Ordnern
+// Beschreibung: Erstellt Datenpunkt-Instanzen
 // WinCC OA API: dpCreate(), dpExists()
 // ============================================================================
 
 #uses "CtrlPv2Admin"
-#uses "json-importer/Constants"
-#uses "json-importer/Logger"
-#uses "json-importer/TypeManager"
+#uses "json-dp-handler/utils/Constants"
+#uses "json-dp-handler/utils/Logger"
+#uses "json-dp-handler/type/TypeCreator"
 
 // ----------------------------------------------------------------------------
 // createNode - Node erstellen (Folder oder Datapoint)

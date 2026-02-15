@@ -6,8 +6,8 @@
 // Beschreibung: Lesen, Parsen und Validieren von JSON-Dateien
 // ============================================================================
 
-#uses "json-importer/Constants"
-#uses "json-importer/logger"
+#uses "json-dp-handler/utils/Constants"
+#uses "json-dp-handler/utils/Logger"
 
 // ----------------------------------------------------------------------------
 /**

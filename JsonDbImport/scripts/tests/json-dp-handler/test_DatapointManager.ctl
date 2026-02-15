@@ -8,9 +8,9 @@
 
 //-----------------------------------------------------------------------------
 // Libraries used (#uses)
-#uses "json-importer/DatapointManager"
-#uses "json-importer/TypeManager"
-#uses "json-importer/Constants"
+#uses "json-dp-handler/instance/DpInstanceCreator"
+#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/utils/Constants"
 #uses "classes/oaTest/OaTest"
 
 //-----------------------------------------------------------------------------

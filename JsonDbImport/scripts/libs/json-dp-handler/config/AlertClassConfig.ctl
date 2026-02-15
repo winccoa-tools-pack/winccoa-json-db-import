@@ -1,31 +1,33 @@
 // ============================================================================
-// GeneralConfig.ctl - _general Config Management
+// AlertClassConfig.ctl - _alert_class Config Management
 // ============================================================================
 // Layer: Business Logic Layer
-// Beschreibung: Verwaltung der _general Config (Wertspeicherung)
+// Beschreibung: Verwaltung der _alert_class Config (Meldeklassen)
 // WinCC OA API: dpSetWait()
 // ============================================================================
 
 #uses "CtrlPv2Admin"
-#uses "json-importer/Constants"
-#uses "json-importer/Logger"
+#uses "json-dp-handler/utils/Constants"
+#uses "json-dp-handler/utils/Logger"
 
 // ----------------------------------------------------------------------------
-// setGeneralConfig - _general Config setzen
+// setAlertClassConfig - _alert_class Config setzen
 // ----------------------------------------------------------------------------
 // Parameter:
 //   dpe: Datenpunkt-Element (vollständiger Pfad)
-//   configData: Mapping mit _general Attributen
+//   configData: Mapping mit _alert_class Attributen
 // Return:
 //   int errorCode: ERR_SUCCESS oder ERR_CONFIG_FAILED
 // ----------------------------------------------------------------------------
-int setGeneralConfig(string dpe, mapping configData)
+int setAlertClassConfig(string dpe, mapping configData)
 {
-  // TODO: _general Config (Wertspeicherung aktivieren)
-  // - dpSetWait(dpe + ":_general.._type", DPCONFIG_GENERAL)
+  // TODO: _alert_class Config (Meldeklasse)
+  // - dpSetWait(dpe + ":_alert_class.._type", DPCONFIG_ALERT_CLASS)
+  // - dpSetWait(dpe + ":_alert_class.._class", configData["_class"])
+  // - dpSetWait(dpe + ":_alert_class.._prior", configData["_prior"])
   // - Fehlerbehandlung
   // - return ERR_SUCCESS oder ERR_CONFIG_FAILED
 
-  logDebug("Setting _general config for: " + dpe, "GeneralConfig");
+  logDebug("Setting _alert_class config for: " + dpe, "AlertClassConfig");
   return ERR_SUCCESS;
 }

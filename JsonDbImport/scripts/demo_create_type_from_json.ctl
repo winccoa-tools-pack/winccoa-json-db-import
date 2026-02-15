@@ -5,10 +5,10 @@
 // einen WinCC OA Datenpunkttyp zu erstellen
 // ============================================================================
 
-#uses "json-importer/JSONParser"
-#uses "json-importer/TypeManager"
-#uses "json-importer/Constants"
-#uses "json-importer/Logger"
+#uses "json-dp-handler/parser/JSONParser"
+#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/utils/Constants"
+#uses "json-dp-handler/utils/Logger"
 #uses "CtrlPv2Admin"
 
 // ----------------------------------------------------------------------------

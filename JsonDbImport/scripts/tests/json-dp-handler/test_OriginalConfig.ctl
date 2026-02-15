@@ -5,9 +5,9 @@
 // API: dpSet(), dpGet() für _original.._value, _original.._userbitX, etc.
 // ============================================================================
 
-#uses "json-importer/configs/OriginalConfig"
-#uses "json-importer/TypeManager"
-#uses "json-importer/Constants"
+#uses "json-dp-handler/config/OriginalConfig"
+#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/utils/Constants"
 #uses "classes/oaTest/OaTest"
 
 // ----------------------------------------------------------------------------

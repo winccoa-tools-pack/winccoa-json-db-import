@@ -8,8 +8,8 @@
 // ============================================================================
 
 #uses "CtrlPv2Admin"
-#uses "json-importer/Constants"
-#uses "json-importer/Logger"
+#uses "json-dp-handler/utils/Constants"
+#uses "json-dp-handler/utils/Logger"
 
 // ----------------------------------------------------------------------------
 // setCommonConfig - Common Metadata setzen

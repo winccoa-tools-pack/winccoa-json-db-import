@@ -1,5 +1,5 @@
 // ============================================================================
-// TypeManager.ctl - Datenpunkt-Typ Management
+// TypeCreator.ctl - Datenpunkt-Typ Erstellung
 // ============================================================================
 // Layer: Business Logic Layer
 // Beschreibung: Verwaltung von Datenpunkt-Typen (dpType)
@@ -7,9 +7,9 @@
 // ============================================================================
 
 //#uses "CtrlPv2Admin" //TODO: Brauchen wir das hier wirklich?
-#uses "json-importer/Constants"
-#uses "json-importer/Logger"
-#uses "json-importer/ConfigManager"
+#uses "json-dp-handler/utils/Constants"
+#uses "json-dp-handler/utils/Logger"
+#uses "json-dp-handler/config/ConfigManager"
 
 // ----------------------------------------------------------------------------
 // buildTypeStructureFromNode - dpType-Struktur aus JSON Node aufbauen

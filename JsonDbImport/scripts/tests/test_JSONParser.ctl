@@ -10,7 +10,7 @@
 //-----------------------------------------------------------------------------
 // Libraries used (#uses)
 //#uses "$origLibRelPathWithoutExtension" // tested object
-#uses "json-importer/JSONParser"
+#uses "json-dp-handler/parser/JSONParser"
 #uses "classes/oaTest/OaTest"
 
 //-----------------------------------------------------------------------------

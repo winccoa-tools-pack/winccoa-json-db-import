@@ -4,8 +4,8 @@
 // Beschreibung: Testet createMasterDatapoint() Funktionalität
 // ============================================================================
 
-#uses "json-importer/TypeManager"
-#uses "json-importer/Constants"
+#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/utils/Constants"
 #uses "classes/oaTest/OaTest"
 
 // ----------------------------------------------------------------------------

@@ -7,14 +7,14 @@
 // ============================================================================
 
 #uses "CtrlPv2Admin"
-#uses "json-importer/Constants"
-#uses "json-importer/Logger"
-#uses "json-importer/configs/OriginalConfig"
-#uses "json-importer/configs/CommonConfig"
-#uses "json-importer/configs/PvRangeConfig"
-#uses "json-importer/configs/ArchiveConfig"
-#uses "json-importer/configs/GeneralConfig"
-#uses "json-importer/configs/AlertClassConfig"
+#uses "json-dp-handler/utils/Constants"
+#uses "json-dp-handler/utils/Logger"
+#uses "json-dp-handler/config/OriginalConfig"
+#uses "json-dp-handler/config/CommonConfig"
+#uses "json-dp-handler/config/PvRangeConfig"
+#uses "json-dp-handler/config/ArchiveConfig"
+#uses "json-dp-handler/config/GeneralConfig"
+#uses "json-dp-handler/config/AlertClassConfig"
 
 // ----------------------------------------------------------------------------
 // setConfig - Generische Config setzen

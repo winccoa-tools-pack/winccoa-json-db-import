@@ -5,9 +5,9 @@
 // API: dpSetDescription(), dpSetAlias(), dpSetUnit(), dpGetDescription(), dpGetAlias(), dpGetUnit()
 // ============================================================================
 
-#uses "json-importer/configs/CommonConfig"
-#uses "json-importer/TypeManager"
-#uses "json-importer/Constants"
+#uses "json-dp-handler/config/CommonConfig"
+#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/utils/Constants"
 #uses "classes/oaTest/OaTest"
 
 // ----------------------------------------------------------------------------

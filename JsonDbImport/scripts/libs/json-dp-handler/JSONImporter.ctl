@@ -5,13 +5,12 @@
 // Beschreibung: Koordiniert alle Layer und führt den Import durch
 // ============================================================================
 
-#uses "json-importer/Constants"
-#uses "json-importer/logger"
-#uses "json-importer/JSONParser"
-#uses "json-importer/TypeManager"
-#uses "json-importer/DatapointManager"
-#uses "json-importer/ConfigManager"
-#uses "json-importer/TransactionManager"
+#uses "json-dp-handler/utils/Constants"
+#uses "json-dp-handler/utils/Logger"
+#uses "json-dp-handler/parser/JSONParser"
+#uses "json-dp-handler/type/TypeCreator"
+#uses "json-dp-handler/instance/DpInstanceCreator"
+#uses "json-dp-handler/config/ConfigManager"
 
 // ============================================================================
 // MAIN FUNCTION
@@ -60,7 +59,6 @@ int importJSON(string filePath)
   // Phase 1: Initialisierung
   // -------------------------------------------------------------------------
   logInfo("=== JSON Import Started ===", "JSONImporter");
-  beginTransaction();
 
   // -------------------------------------------------------------------------
   // Phase 2: JSON Input Layer - File lesen und parsen
@@ -73,7 +71,6 @@ int importJSON(string filePath)
   if (result != ERR_SUCCESS)
   {
     logWarning("Failed to read JSON file: " + filePath, "JSONImporter");
-    rollbackTransaction();
     return result;
   }
 
@@ -83,7 +80,6 @@ int importJSON(string filePath)
   if (result != ERR_SUCCESS)
   {
     logWarning("Failed to parse JSON", "JSONImporter");
-    rollbackTransaction();
     return result;
   }
 
@@ -93,7 +89,6 @@ int importJSON(string filePath)
   if (result != ERR_SUCCESS)
   {
     logWarning("Schema validation failed: " + validationError, "JSONImporter");
-    rollbackTransaction();
     return result;
   }
 
@@ -119,12 +114,11 @@ int importJSON(string filePath)
 
   // Über alle dpTypes iterieren
   // TODO: Für jeden Type in dpTypes:
-  //   - TypeManager.createDpType() aufrufen
+  //   - TypeCreator.createDpType() aufrufen
   //   - Falls createMasterDp = true:
-  //     - TypeManager.createMasterDatapoint() aufrufen
-  //     - TypeManager.applyPowerConfigs() aufrufen
-  //   - trackCreatedDpType() aufrufen
-  //   - Bei Fehler: rollbackTransaction() + return error
+  //     - TypeCreator.createMasterDatapoint() aufrufen
+  //     - TypeCreator.applyPowerConfigs() aufrufen
+  //   - Bei Fehler: return error
 
   // -------------------------------------------------------------------------
   // Phase 5: Business Logic Layer - Nodes erstellen (Hierarchie)
@@ -132,20 +126,13 @@ int importJSON(string filePath)
   logInfo("Phase 4: Creating node hierarchy", "JSONImporter");
 
   // Node-Hierarchie rekursiv verarbeiten
-  // TODO: DatapointManager.processNodeHierarchy(parsedData["nodes"])
-  //   - Für jeden erstellten DP: trackCreatedDp() aufrufen
-  //   - Bei Fehler: rollbackTransaction() + return error
+  // TODO: DpInstanceCreator.processNodeHierarchy(parsedData["nodes"])
+  //   - Bei Fehler: return error
 
   // -------------------------------------------------------------------------
   // Phase 6: Abschluss
   // -------------------------------------------------------------------------
   logInfo("Import completed successfully", "JSONImporter");
-  commitTransaction();
-
-  // Statistik ausgeben
-  int numTypes, numDps;
-  getTransactionStats(numTypes, numDps);
-  logInfo("Created " + numTypes + " dpTypes and " + numDps + " datapoints", "JSONImporter");
 
   return ERR_SUCCESS;
 }
