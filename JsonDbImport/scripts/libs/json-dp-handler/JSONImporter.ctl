@@ -150,6 +150,23 @@ int importJSON(string filePath)
     {
       logInfo("Master DP '" + importData.dpType.masterDpName + "' created successfully", "JSONImporter");
     }
+
+    // -----------------------------------------------------------------------
+    // Phase 4.5: DefaultConfigs auf Master DP anwenden
+    // -----------------------------------------------------------------------
+    logInfo("Phase 4.5: Applying defaultConfigs to Master DP", "JSONImporter");
+
+    result = applyDefaultConfigsToMasterDp(importData.dpType.typeName, parsedData);
+
+    if (result != ERR_SUCCESS)
+    {
+      logWarning("Failed to apply defaultConfigs to Master DP", "JSONImporter");
+      // Wir brechen nicht ab, da dies nicht kritisch ist
+    }
+    else
+    {
+      logInfo("DefaultConfigs applied successfully to Master DP", "JSONImporter");
+    }
   }
   else
   {

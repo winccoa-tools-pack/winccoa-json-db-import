@@ -549,3 +549,126 @@ int mapElementType(string jsonType)
   logSevere("Unknown element type: " + jsonType, "TypeManager");
   return -1;
 }
+
+// ----------------------------------------------------------------------------
+// applyDefaultConfigsToMasterDp - DefaultConfigs auf Master DP anwenden
+// ----------------------------------------------------------------------------
+// Parameter:
+//   typeName: Name des dpTypes
+//   parsedData: Komplettes JSON mapping mit dpType.elements inkl. defaultConfigs
+// Return:
+//   int errorCode: ERR_SUCCESS oder ERR_CONFIG_FAILED
+// ----------------------------------------------------------------------------
+int applyDefaultConfigsToMasterDp(string typeName, mapping parsedData)
+{
+  string masterDpName = MASTER_DP_PREFIX + typeName;
+  logInfo("Applying defaultConfigs to master DP: " + masterDpName, "TypeManager");
+
+  // Prüfen ob Master DP existiert
+  if (!dpExists(masterDpName))
+  {
+    logWarning("Master DP does not exist: " + masterDpName, "TypeManager");
+    return ERR_CONFIG_FAILED;
+  }
+
+  // dpType.elements aus parsedData holen
+  if (!mappingHasKey(parsedData, "dpType") || !mappingHasKey(parsedData["dpType"], "elements"))
+  {
+    logWarning("No dpType.elements found in parsedData", "TypeManager");
+    return ERR_CONFIG_FAILED;
+  }
+
+  dyn_mapping elements = parsedData["dpType"]["elements"];
+  int configCount = 0;
+  int errorCount = 0;
+
+  // Rekursiv über alle Elements (inkl. children) iterieren
+  for (int i = 1; i <= dynlen(elements); i++)
+  {
+    int rc = applyDefaultConfigsRecursive(masterDpName, elements[i], "", configCount, errorCount);
+
+    if (rc != ERR_SUCCESS && rc != ERR_NO_CONFIGS)
+    {
+      logWarning("Failed to apply configs for element: " + elements[i]["name"], "TypeManager");
+    }
+  }
+
+  if (errorCount > 0)
+  {
+    logWarning("Applied " + configCount + " configs with " + errorCount + " error(s)", "TypeManager");
+    return ERR_CONFIG_FAILED;
+  }
+
+  logInfo("Successfully applied " + configCount + " defaultConfigs to: " + masterDpName, "TypeManager");
+  return ERR_SUCCESS;
+}
+
+// ----------------------------------------------------------------------------
+// applyDefaultConfigsRecursive - Rekursiv defaultConfigs anwenden
+// ----------------------------------------------------------------------------
+// Parameter:
+//   masterDpName: Name des Master DP
+//   element: JSON element mapping
+//   parentPath: Pfad zum Parent (z.B. "General" oder "ValueMappings.Voltage")
+//   configCount: Referenz zum Config-Zähler (wird inkrementiert)
+//   errorCount: Referenz zum Error-Zähler (wird inkrementiert)
+// Return:
+//   int errorCode: ERR_SUCCESS, ERR_NO_CONFIGS oder ERR_CONFIG_FAILED
+// ----------------------------------------------------------------------------
+int applyDefaultConfigsRecursive(string masterDpName, mapping element, string parentPath,
+                                 int &configCount, int &errorCount)
+{
+  if (!mappingHasKey(element, "name"))
+  {
+    logWarning("Element has no name", "TypeManager");
+    return ERR_CONFIG_FAILED;
+  }
+
+  string elementName = element["name"];
+  string fullPath = (parentPath == "") ? elementName : parentPath + "." + elementName;
+  string dpe = masterDpName + "." + fullPath;
+
+  logDebug("Processing element: " + fullPath, "TypeManager");
+
+  // DefaultConfigs anwenden falls vorhanden
+  if (mappingHasKey(element, "defaultConfigs"))
+  {
+    mapping defaultConfigs = element["defaultConfigs"];
+    dyn_string configNames = mappingKeys(defaultConfigs);
+
+    logDebug("Applying " + dynlen(configNames) + " defaultConfig(s) to: " + dpe, "TypeManager");
+
+    for (int i = 1; i <= dynlen(configNames); i++)
+    {
+      string configName = configNames[i];
+      mapping configData = defaultConfigs[configName];
+
+      int rc = setConfig(dpe, configName, configData);
+
+      if (rc != ERR_SUCCESS)
+      {
+        logWarning("Failed to set config '" + configName + "' on '" + dpe + "'", "TypeManager");
+        errorCount++;
+      }
+      else
+      {
+        configCount++;
+        logDebug("✓ Applied defaultConfig '" + configName + "' to: " + dpe, "TypeManager");
+      }
+    }
+  }
+
+  // Rekursiv children verarbeiten
+  if (mappingHasKey(element, "children"))
+  {
+    dyn_mapping children = element["children"];
+
+    for (int i = 1; i <= dynlen(children); i++)
+    {
+      int rc = applyDefaultConfigsRecursive(masterDpName, children[i], fullPath, configCount, errorCount);
+      // Fehler werden gesammelt, aber wir brechen nicht ab
+    }
+  }
+
+  return ERR_SUCCESS;
+}

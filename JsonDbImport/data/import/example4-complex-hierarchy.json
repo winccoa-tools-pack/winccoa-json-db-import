@@ -12,11 +12,25 @@
         "children": [
           {
             "name": "ProductFamily",
-            "type": "DPEL_STRING"
+            "type": "DPEL_STRING",
+            "defaultConfigs": {
+              "_common": {
+                "description": "Manufacturer product family identifier",
+                "alias": "PROD_FAMILY",
+                "unit": "",
+                "format": ""
+              }
+            }
           },
           {
             "name": "DeviceType",
-            "type": "DPEL_STRING"
+            "type": "DPEL_STRING",
+            "defaultConfigs": {
+              "_common": {
+                "description": "Specific device type code",
+                "alias": "DEVICE_TYPE"
+              }
+            }
           }
         ]
       },
@@ -32,6 +46,12 @@
                 "name": "L1",
                 "type": "DPEL_FLOAT",
                 "defaultConfigs": {
+                  "_common": {
+                    "description": "Voltage measurement Phase L1",
+                    "alias": "VOLT_L1",
+                    "unit": "V",
+                    "format": "%.2f"
+                  },
                   "_archive": {
                     "_type": 1,
                     "_class": 1,
@@ -201,10 +221,18 @@
     {
       "name": "Device003",
       "configs": {
-        "Result.HealthValue._archive": {
+        "Result.HealthValue": {
           "_archive": {
             "_type": 2,
             "_class": 3
+          },
+          "_common": {
+            "description": "Device003 specific health value override"
+          }
+        },
+        "General.ProductFamily": {
+          "_common": {
+            "description": "Device003 custom product family"
           }
         }
       }

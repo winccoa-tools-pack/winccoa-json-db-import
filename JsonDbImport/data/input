@@ -1,0 +1,12 @@
+backup
+C:/repos/winccoa-json-db-import/JsonDbImport/source/OnlineBackup/
+FILE
+0
+C:\repos\winccoa-json-db-import\JsonDbImport\
+db\backup_db_JsonDbImport_202602161839.txt
+db\wincc_oa\dbase.touch
+db\wincc_oa\sqlite\config.sqlite
+db\wincc_oa\sqlite\ident.sqlite
+db\wincc_oa\sqlite\last_alert.sqlite
+db\wincc_oa\sqlite\last_value.sqlite
+

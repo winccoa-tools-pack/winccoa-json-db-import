@@ -23,6 +23,7 @@ const int DPCONFIG_ADDRESS = 4;
 // const int DPCONFIG_ALERT_CLASS = 5;
 const int DPCONFIG_ALERT_HDL = 6;
 const int DPCONFIG_ARCHIVE = 16;
+//const int DPCONFIG_DB_ARCHIVEINFO = 45;  // RDB Archive Config Type
 
 // ----------------------------------------------------------------------------
 // WinCC OA Element Type Konstanten (DPEL_*)
